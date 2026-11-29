@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.61";
+        const APP_VERSION = "v12.62";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1727,7 +1727,6 @@
         <input type="url" id="gdevelop-url" placeholder="https://gd.games/theodore33_player/live-arena" style="flex: 1; min-width: 0; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #fff; font-size: 0.8rem;" onchange="gdSetUrl(this.value)">
         <button type="button" id="gdevelop-open" onclick="gdOpenGame()" style="padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.1); color: #fff; font-size: 0.8rem; cursor: pointer; white-space: nowrap;">Ouvrir le jeu</button>
     </div>
-    <input type="url" id="gdevelop-live" placeholder="URL du relais live — vide = relais par défaut intégré" style="flex: 1; min-width: 0; box-sizing: border-box; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); color: #fff; font-size: 0.8rem;" onchange="gdSetLive(this.value)">
     <span id="gdevelop-status" style="font-size: 0.75rem; color: var(--text-grey);">Les infos (titre, pochette, couleur, paroles) passent par ton relais Google Apps Script ; le jeu les lit où qu'il soit ouvert.</span>
 </div>
 <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
@@ -5378,10 +5377,8 @@ function gdDiagnose(e) { // dit précisément ce qui manque dans le script Googl
         else gdStatus('⚠️ Le script Google n\'a pas le code « live » (ou pas redéployé en « Nouvelle version ») — réponse : ' + msg);
     }).catch(() => gdStatus('⚠️ Le script Google ne répond pas à live_get : code « live » absent ou nouvelle version non déployée (' + msg + ').'));
 }
-let gdLive = ''; try { gdLive = localStorage.getItem('gdevelopLiveUrl') || ''; } catch (e) {}
 const GD_LIVE_RELAY = 'https://script.google.com/macros/s/AKfycbxRr8SH0B6cpMOLDhfsFmyCl6mBowVXOQdU05ZV0vr0AoFPvUmp7Pxo_CQIu3-OzRUXXg/exec'; // relais live (script Apps Script redéployé)
-function gdLiveUrl() { return (gdLive || '').trim() || GD_LIVE_RELAY; }
-function gdSetLive(v) { gdLive = (v || '').trim(); try { localStorage.setItem('gdevelopLiveUrl', gdLive); } catch (e) {} gdSig = ''; gdTSig = ''; gdTKey = ''; gdStatus(gdLive ? 'Relais live personnalisé enregistré.' : 'Relais live par défaut utilisé.'); }
+function gdLiveUrl() { return GD_LIVE_RELAY; }
 function gdWrite(patch) { // relais Google Apps Script (action « live_set ») : la clé reste dans le relais, le jeu lit via « live_get »
     gdPending = Object.assign(gdPending || {}, patch);
     if (gdWriting) return;
@@ -5435,7 +5432,7 @@ function gdSync() {
     clearInterval(gdTimer); gdTimer = null;
     const tg = document.getElementById('gdevelop-toggle'); if (tg && tg.checked !== gdOn) tg.checked = gdOn;
     const op = document.getElementById('gdevelop-opts'); if (op) op.style.display = gdOn ? 'flex' : 'none';
-    const u = document.getElementById('gdevelop-url'); if (u && u.value !== gdUrl) u.value = gdUrl; const lv = document.getElementById('gdevelop-live'); if (lv && lv.value !== gdLive) lv.value = gdLive;
+    const u = document.getElementById('gdevelop-url'); if (u && u.value !== gdUrl) u.value = gdUrl;
     if (gdOn) { gdTimer = setInterval(() => { try { gdTick(); } catch (e) {} }, 250); gdSig = ''; gdTSig = ''; gdTKey = ''; gdTick(); }
     else { try { if (gdSentOnce) { gdSentOnce = false; gdWrite({ track: null, lines: null, playing: false }); } } catch (e) {} }
 }
