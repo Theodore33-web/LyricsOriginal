@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.59";
+        const APP_VERSION = "v12.61";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5379,7 +5379,7 @@ function gdDiagnose(e) { // dit précisément ce qui manque dans le script Googl
     }).catch(() => gdStatus('⚠️ Le script Google ne répond pas à live_get : code « live » absent ou nouvelle version non déployée (' + msg + ').'));
 }
 let gdLive = ''; try { gdLive = localStorage.getItem('gdevelopLiveUrl') || ''; } catch (e) {}
-const GD_LIVE_RELAY = 'https://script.google.com/macros/s/AKfycbxPhbJ19J1rWQvY3UpVSocl2VuH7i16SnQUclZhD-_oSEAiLU_aDYXW3wRGuoTgbGoK/exec'; // relais live dédié (script Apps Script autonome)
+const GD_LIVE_RELAY = 'https://script.google.com/macros/s/AKfycbxRr8SH0B6cpMOLDhfsFmyCl6mBowVXOQdU05ZV0vr0AoFPvUmp7Pxo_CQIu3-OzRUXXg/exec'; // relais live (script Apps Script redéployé)
 function gdLiveUrl() { return (gdLive || '').trim() || GD_LIVE_RELAY; }
 function gdSetLive(v) { gdLive = (v || '').trim(); try { localStorage.setItem('gdevelopLiveUrl', gdLive); } catch (e) {} gdSig = ''; gdTSig = ''; gdTKey = ''; gdStatus(gdLive ? 'Relais live personnalisé enregistré.' : 'Relais live par défaut utilisé.'); }
 function gdWrite(patch) { // relais Google Apps Script (action « live_set ») : la clé reste dans le relais, le jeu lit via « live_get »
