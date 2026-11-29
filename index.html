@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.65";
+        const APP_VERSION = "v12.67";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -122,10 +122,10 @@
         .deco-frame { position: relative; }
         #deco-game { overflow: hidden; }
         #deco-game iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; overflow: hidden; /* cadre fixe : pas de barres de défilement, mais le jeu reste jouable (clics) */ }
-        /* Mode paysage : l'encadré jeu passe en tête de colonne et tient entièrement dans l'écran (16:9, jamais plus haut que la fenêtre) */
+        /* Mode paysage : l'encadré des paroles garde SA hauteur d'origine (toutes les lignes) ; le jeu reste dessous, et quand on descend il tient entièrement dans l'écran (16:9) */
         @media (orientation: landscape) and (max-height: 900px) {
-            #lyrics-col > #deco-game { order: -1; background: #000; }
-            #deco-game iframe { width: min(100%, calc((100dvh - 70px) * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; max-height: calc(100dvh - 70px); }
+            #lyrics-col > #deco-game { background: #000; }
+            #deco-game iframe { width: min(100%, calc((100dvh - 40px) * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; }
         }
         .deco-frame img { display: block; width: 100%; height: auto; }
         body.ui-refined .deco-frame { border-radius: var(--ui-radius); border: 1px solid var(--ui-line); box-shadow: 0 18px 50px rgba(0,0,0,0.38); }
