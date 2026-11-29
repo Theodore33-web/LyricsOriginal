@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.62";
+        const APP_VERSION = "v12.63";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -120,7 +120,8 @@
         .deco-frame { display: none; background: var(--card-grey); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden; }
         .deco-frame.on { display: block; }
         .deco-frame { position: relative; }
-        #deco-game iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
+        #deco-game { overflow: hidden; }
+        #deco-game iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; overflow: hidden; pointer-events: none; /* écran de visionnage fixe : ni glisser ni défiler dedans, les gestes passent à la page du site */ }
         .deco-frame img { display: block; width: 100%; height: auto; }
         body.ui-refined .deco-frame { border-radius: var(--ui-radius); border: 1px solid var(--ui-line); box-shadow: 0 18px 50px rgba(0,0,0,0.38); }
         .lyrics-section::-webkit-scrollbar { width: 0px; }
@@ -1624,7 +1625,7 @@
             <div id="lyrics-content">Lancez une musique sur Spotify...</div>
         </div>
         <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"></div>
-        <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
+        <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" scrolling="no" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
         <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" src="S-E.jfif" onerror="this.parentNode.classList.remove('on')"></div>
         </div>
     
