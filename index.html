@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.56";
+        const APP_VERSION = "v12.57";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5369,13 +5369,21 @@ function gdEmbedSync() { // encadré = simple écran de visionnage du jeu (il ne
 }
 function toggleGdEmbed(on) { gdEmbedOn = !!on; try { localStorage.setItem('gdEmbedEnabled', gdEmbedOn ? 'true' : 'false'); } catch (e) {} gdEmbedSync(); }
 function gdEmbedLoaded() { }
+function gdDiagnose(e) { // dit précisément ce qui manque dans le script Google
+    const msg = (e && e.message) || String(e);
+    if (/secret/i.test(msg)) { gdStatus('⚠️ Le script refuse la clé secrète : SECRET_KEY du script ≠ APPS_SCRIPT_SECRET du site.'); return; }
+    fetch(APPS_SCRIPT_URL + '?action=live_get&_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+        if (j && j.success && j.data !== undefined) gdStatus('⚠️ Lecture OK mais écriture refusée (« ' + msg + ' ») : le nouveau doPost n\'est pas actif (ancien doPost non renommé en doPostOld_ ?).');
+        else gdStatus('⚠️ Le script Google n\'a pas le code « live » (ou pas redéployé en « Nouvelle version ») — réponse : ' + msg);
+    }).catch(() => gdStatus('⚠️ Le script Google ne répond pas à live_get : code « live » absent ou nouvelle version non déployée (' + msg + ').'));
+}
 function gdWrite(patch) { // relais Google Apps Script (action « live_set ») : la clé reste dans le relais, le jeu lit via « live_get »
     gdPending = Object.assign(gdPending || {}, patch);
     if (gdWriting) return;
     gdWriting = true; const body = gdPending; gdPending = null;
     fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'live_set', secret: APPS_SCRIPT_SECRET, patch: body }) })
         .then(r => r.json()).then(j => { if (!j || !j.success) throw new Error((j && j.error) || 'refusé'); gdStatus('✅ Envoi au jeu actif.'); })
-        .catch(e => { if (Date.now() - gdErrShown > 8000) { gdErrShown = Date.now(); gdStatus('⚠️ Envoi impossible (' + (e.message || e) + ') : ajoute l\'action live_set dans le script Apps Script.'); } })
+        .catch(e => { if (Date.now() - gdErrShown > 8000) { gdErrShown = Date.now(); gdDiagnose(e); } })
         .finally(() => { gdWriting = false; if (gdPending) { const n = gdPending; gdPending = null; gdWrite(n); } });
 }
 function gdSend(obj) {
