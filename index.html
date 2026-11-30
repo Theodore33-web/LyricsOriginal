@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.67";
+        const APP_VERSION = "v12.68";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5362,7 +5362,7 @@ try { gdOn = localStorage.getItem('gdevelopEnabled') === 'true'; gdUrl = (localS
 function gdStatus(t) { const el = document.getElementById('gdevelop-status'); if (el) el.textContent = t; }
 // ---- Envoi via le relais Google Apps Script : AUCUN envoi par lien / fenêtre / encadré ----
 // Le site écrit dans  <URL base>/liveArena.json  ; chaque jeu GDevelop (n'importe où) lit ce même nœud en direct.
-let gdHadTrack = false, gdSentOnce = false, gdLastSync = 0, gdWriting = false, gdPending = null, gdErrShown = 0;
+let GD_IDLE_POLL_MS = 15000, gdWanted = false, gdWantTimer = null, gdWantBusy = false, gdHadTrack = false, gdSentOnce = false, gdLastSync = 0, gdWriting = false, gdPending = null, gdErrShown = 0;
 let gdEmbedOn = false; try { gdEmbedOn = localStorage.getItem('gdEmbedEnabled') === 'true'; } catch (e) {}
 function gdEmbedSync() { // encadré = simple écran de visionnage du jeu (il ne reçoit rien du site)
     const f = document.getElementById('deco-game'), fr = document.getElementById('deco-game-iframe'), tg = document.getElementById('gdevelop-embed-toggle');
@@ -5385,12 +5385,23 @@ function gdDiagnose(e) { // dit précisément ce qui manque dans le script Googl
 }
 const GD_LIVE_RELAY = 'https://script.google.com/macros/s/AKfycbxRr8SH0B6cpMOLDhfsFmyCl6mBowVXOQdU05ZV0vr0AoFPvUmp7Pxo_CQIu3-OzRUXXg/exec'; // relais live (script Apps Script redéployé)
 function gdLiveUrl() { return GD_LIVE_RELAY; }
+function gdWantCheck() { // en veille : demande au script Google si un jeu (GDevelop) réclame les infos
+    if (!gdOn || gdWanted || gdWantBusy) return; gdWantBusy = true;
+    fetch(gdLiveUrl() + (gdLiveUrl().indexOf('?') < 0 ? '?' : '&') + 'action=live_wanted&_=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.json()).then(j => {
+            if (!j || !j.success || typeof j.wanted !== 'boolean') throw new Error('le script Google ne connaît pas « live_wanted » : mets-le à jour (AppsScript_LiveArena_v3.gs)');
+            if (j.wanted) { gdWanted = true; gdSig = ''; gdTSig = ''; gdTKey = ''; gdLastSync = 0; gdStatus('✅ Un jeu demande les infos : envoi en cours.'); try { gdTick(); } catch (e) {} }
+            else gdStatus('😴 En veille : aucun jeu ne demande les infos (le site n\'envoie rien).');
+        })
+        .catch(e => { if (Date.now() - gdErrShown > 8000) { gdErrShown = Date.now(); gdStatus('⚠️ ' + ((e && e.message) || e)); } })
+        .finally(() => { gdWantBusy = false; });
+}
 function gdWrite(patch) { // relais Google Apps Script (action « live_set ») : la clé reste dans le relais, le jeu lit via « live_get »
     gdPending = Object.assign(gdPending || {}, patch);
     if (gdWriting) return;
     gdWriting = true; const body = gdPending; gdPending = null;
     fetch(gdLiveUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'live_set', secret: APPS_SCRIPT_SECRET, patch: body }) })
-        .then(r => r.json()).then(j => { if (!j || !j.success) throw new Error((j && j.error) || 'refusé'); gdStatus('✅ Envoi au jeu actif.'); })
+        .then(r => r.json()).then(j => { if (!j || !j.success) throw new Error((j && j.error) || 'refusé'); if (j.wanted === false) { gdWanted = false; gdStatus('😴 En veille : aucun jeu ne demande plus les infos.'); } else gdStatus('✅ Envoi au jeu actif.'); })
         .catch(e => { if (Date.now() - gdErrShown > 8000) { gdErrShown = Date.now(); gdDiagnose(e); } })
         .finally(() => { gdWriting = false; if (gdPending) { const n = gdPending; gdPending = null; gdWrite(n); } });
 }
@@ -5416,7 +5427,7 @@ function gdTrackInfo() { // infos du titre : texte, pochette (URL) et couleurs p
     return { title: title, artist: artist, durationMs: dur, coverUrl: cover, color: gdHex(c1), colorRgb: c1, palette: [gdHex(c1), gdHex(c2)] };
 }
 function gdTick() {
-    if (!gdOn) return;
+    if (!gdOn || !gdWanted) return;   // n'envoie QUE si le script Google dit qu'un jeu demande les infos
     const lines = gdLinesNow(), info = gdTrackInfo();
     let playing = true; try { playing = !!isCurrentlyPlaying; } catch (e) {}
     const noTrack = !info.title || info.title === 'Aucune lecture';
@@ -5439,8 +5450,9 @@ function gdSync() {
     const tg = document.getElementById('gdevelop-toggle'); if (tg && tg.checked !== gdOn) tg.checked = gdOn;
     const op = document.getElementById('gdevelop-opts'); if (op) op.style.display = gdOn ? 'flex' : 'none';
     const u = document.getElementById('gdevelop-url'); if (u && u.value !== gdUrl) u.value = gdUrl;
-    if (gdOn) { gdTimer = setInterval(() => { try { gdTick(); } catch (e) {} }, 250); gdSig = ''; gdTSig = ''; gdTKey = ''; gdTick(); }
-    else { try { if (gdSentOnce) { gdSentOnce = false; gdWrite({ track: null, lines: null, playing: false }); } } catch (e) {} }
+    clearInterval(gdWantTimer); gdWantTimer = null;
+    if (gdOn) { gdTimer = setInterval(() => { try { gdTick(); } catch (e) {} }, 250); gdSig = ''; gdTSig = ''; gdTKey = ''; gdWanted = false; gdWantCheck(); gdWantTimer = setInterval(gdWantCheck, GD_IDLE_POLL_MS); }
+    else { gdWanted = false; try { if (gdSentOnce) { gdSentOnce = false; gdWrite({ track: null, lines: null, playing: false }); } } catch (e) {} }
 }
 function toggleGdevelop(on) { gdOn = !!on; try { localStorage.setItem('gdevelopEnabled', gdOn ? 'true' : 'false'); } catch (e) {} gdSync(); }
 function gdSetUrl(v) { gdUrl = (v || '').trim() || GD_DEFAULT_URL; try { gdEmbedSync(); } catch (e) {} try { localStorage.setItem('gdevelopUrl', gdUrl); } catch (e) {} gdSig = ''; }
