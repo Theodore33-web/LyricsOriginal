@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.76";
+        const APP_VERSION = "v12.77";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -132,6 +132,7 @@
         }
         /* ===== Mode Noël (réglage, désactivé par défaut) : neige douce + guirlande lumineuse ===== */
         #toolbox-panel button.tb-btn.tb-off { display: none !important; }
+        body.la-open #mini-player-bar, body.la-open #pip-panel, body.la-open #clip-panel, body.la-open #subs-panel, body.la-open #clip-reveal-btn, body.la-open .floating-reveal-btn, body.la-open #app-version-badge, body.la-open #toolbox-fab, body.la-open #xmas-sleigh { display: none !important; }  /* Live Arena : tout l'espace pour le jeu */
         #live-arena-fs { display: none; position: fixed; inset: 0; z-index: 9950; flex-direction: column; background: radial-gradient(ellipse at 50% 0%, #1b1f2e, #07080d 70%); }
         #live-arena-fs.open { display: flex; }
         #laf-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); background: rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.12); }
@@ -5571,11 +5572,11 @@ function openLiveArena() {
     const o = document.getElementById('live-arena-fs'), fr = document.getElementById('laf-iframe'); if (!o || !fr) return;
     try { toggleToolbox(false); } catch (e) {}
     const u = gdUrl || GD_DEFAULT_URL; if (fr.dataset.src !== u) { fr.dataset.src = u; fr.src = u; }
-    o.classList.add('open');
+    o.classList.add('open'); document.body.classList.add('la-open');
 }
 function closeLiveArena() { // quitte et coupe le jeu (plus aucune demande envoyée au script Google)
     const o = document.getElementById('live-arena-fs'), fr = document.getElementById('laf-iframe'); if (!o) return;
-    o.classList.remove('open'); if (fr) { fr.dataset.src = ''; fr.removeAttribute('src'); }
+    o.classList.remove('open'); document.body.classList.remove('la-open'); if (fr) { fr.dataset.src = ''; fr.removeAttribute('src'); }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = document.getElementById('live-arena-fs'); if (o && o.classList.contains('open')) closeLiveArena(); } });
 function gdEmbedSync() { // encadré = simple écran de visionnage du jeu (il ne reçoit rien du site)
