@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.68";
+        const APP_VERSION = "v12.70";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1631,7 +1631,7 @@
         </div>
         <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"></div>
         <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" scrolling="no" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
-        <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" src="S-E.jfif" onerror="this.parentNode.classList.remove('on')"></div>
+        <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" style="opacity: 0; transition: opacity 0.6s ease;"></div>
         </div>
     
         <div class="sidebar">   
@@ -5289,6 +5289,39 @@ function decoImgFail(img) { // « décor studio » : on essaie les extensions co
     if (n < exts.length) { img.dataset.try = String(n + 1); img.src = encodeURI(img.dataset.src + exts[n]); }
     else { const f = img.parentNode; if (f) f.classList.remove('on'); }
 }
+// ----- Pub enceinte : plusieurs images qui défilent (pub1.png … pub6.png) -----
+// Une image absente est sautée immédiatement ; aucune image trouvée = encadré masqué.
+const PUB_COUNT = 6, PUB_EXTS = ['.png', '.jpg', '.jpeg'];   // pub1 … pub6, en .png ou .jpg (ou .jpeg)
+let PUB_MS = 6000, pubTimer = null, pubIdx = -1, pubMissing = {}, pubFound = {}, pubShown = '', pubBusy = false;
+function pubProbe(n, k, cb) { // essaie pub<n>.png puis .jpg puis .jpeg
+    if (k >= PUB_EXTS.length) { cb(''); return; }
+    const f = 'pub' + n + PUB_EXTS[k], im = new Image();
+    im.onload = () => cb(f); im.onerror = () => pubProbe(n, k + 1, cb); im.src = f;
+}
+function pubTry(start, tries, done) { // cherche la prochaine image qui existe à partir de « start » (les absentes sont sautées tout de suite)
+    if (tries >= PUB_COUNT) { done(-1); return; }
+    const i = ((start % PUB_COUNT) + PUB_COUNT) % PUB_COUNT, n = i + 1;
+    if (pubMissing[n]) { pubTry(i + 1, tries + 1, done); return; }
+    if (pubFound[n]) { done(i, pubFound[n]); return; }
+    pubProbe(n, 0, f => { if (f) { pubFound[n] = f; done(i, f); } else { pubMissing[n] = true; pubTry(i + 1, tries + 1, done); } });
+}
+function pubNext() {
+    if (pubBusy) return; pubBusy = true;
+    const frame = document.getElementById('deco-pub'), img = document.getElementById('deco-pub-img'); if (!frame || !img) { pubBusy = false; return; }
+    pubTry(pubIdx + 1, 0, (i, f) => {
+        pubBusy = false;
+        if (i < 0) { frame.classList.remove('on'); clearInterval(pubTimer); pubTimer = null; return; }   // aucune image : on n'affiche rien
+        pubIdx = i;
+        if (f === pubShown) return;                                                                     // une seule image : pas de changement
+        const swap = () => { img.onload = () => { img.style.opacity = 1; }; img.src = f; pubShown = f; if (img.complete) img.style.opacity = 1; };
+        if (pubShown) { img.style.opacity = 0; setTimeout(swap, 600); } else swap();
+    });
+}
+function pubSync(on) {
+    clearInterval(pubTimer); pubTimer = null;
+    if (!on) { pubShown = ''; pubIdx = -1; pubMissing = {}; pubFound = {}; const im = document.getElementById('deco-pub-img'); if (im) { im.style.opacity = 0; im.removeAttribute('src'); } return; }
+    pubNext(); pubTimer = setInterval(pubNext, PUB_MS);
+}
 function toggleDeco(k, on) {
     try { localStorage.setItem(DECO_KEYS[k], on ? 'true' : 'false'); } catch (e) {}
     decoSync();
@@ -5297,6 +5330,7 @@ function decoSync() {
     [['studio', 'deco-studio', 'decor-studio-toggle'], ['pub', 'deco-pub', 'pub-enceinte-toggle']].forEach(([k, id, tg]) => {
         const on = decoGet(k), f = document.getElementById(id), t = document.getElementById(tg);
         if (t && t.checked !== on) t.checked = on;
+        if (k === 'pub') { if (f) f.classList.toggle('on', on); pubSync(on); return; }
         if (f) { f.classList.toggle('on', on); if (on) { const im = f.querySelector('img'); if (im && !im.getAttribute('src')) decoImgFail(im); else if (im && im.dataset.fail) { im.dataset.fail = ''; } } }
     });
 }
@@ -8228,7 +8262,7 @@ function ensureCreditsModal() {
             <li><strong>Économie d'énergie</strong> — en pause d'animations, les effets ne calculent plus rien (la boucle s'arrête) et ne se redessinent qu'à un nouveau titre ; les effets ne sont dessinés que lorsqu'ils sont visibles à l'écran ; la scénographie s'allège toute seule si le téléphone peine ; pause automatique si la batterie est faible. L'effet d'apparition du nom de l'artiste (Lecture en cours) joue même quand les animations sont en pause.</li>
             <li><strong>Paroles illustrées (scénographie)</strong> — un mot-clé de la ligne chantée (cœur, feu, pluie, larme, étoile, soleil, lune, mer, éclair, neige, couronne, œil) fait apparaître un dessin animé dans la scénographie.</li>
             <li><strong>Effet fond parole</strong> (paramètres, désactivé par défaut) — « Bandeaux de titre » : le titre et l'artiste défilent en grandes lettres creuses sur cinq rangées de sens opposés, une rangée s'illuminant à chaque temps, derrière le message « paroles introuvables » ; tempo simulé.</li>
-            <li><strong>Décor studio</strong> et <strong>Pub enceinte</strong> (paramètres) — deux encadrés image sous les paroles, désactivés par défaut.</li>
+            <li><strong>Décor studio</strong> et <strong>Pub enceinte</strong> (paramètres) — deux encadrés image sous les paroles, désactivés par défaut ; la pub fait défiler pub1 à pub6 en .png ou .jpg (les images absentes sont sautées).</li>
             <li><strong>Envoi au jeu GDevelop</strong> (paramètres, désactivé par défaut) — envoie titre, pochette, couleur de la pochette et paroles synchronisées à ton relais Google Apps Script ; le jeu les lit où qu'il soit ouvert</li>
             <li><strong>Jeu GDevelop dans un encadré</strong> (paramètres, désactivé par défaut) — affiche le jeu (adresse des paramètres) dans un encadré sous les paroles ; il reçoit les paroles en direct quand l'envoi GDevelop est activé.</li>
             <li><strong>Logo Spotify</strong> (menu ＋ des écrans LED, et réglage « Affichage » de chaque appareil) — affiche le logo Spotify en 16×16 pixels sur l'enceinte Timebox Evo et/ou l'écran Pixoo.</li>
