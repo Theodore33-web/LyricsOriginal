@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.70";
+        const APP_VERSION = "v12.73";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +20,9 @@
     <style>
    :root {
             --spotify-green: #1DB954;
+            --accent-rgb: 29, 185, 84;
+            --accent-hover: #1ed760;
+            --xmas-gold: #f2c14e;
             --bg-black: #121212;
             --card-grey: rgba(24, 24, 24, 0.75);
             --light-grey: rgba(40, 40, 40, 0.75);
@@ -127,6 +130,21 @@
             #lyrics-col > #deco-game { background: #000; }
             #deco-game iframe { width: min(100%, calc((100dvh - 40px) * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; }
         }
+        /* ===== Mode Noël (réglage, désactivé par défaut) : neige douce + guirlande lumineuse ===== */
+        #xmas-snow { display: none; position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+        #xmas-lights { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 30px; pointer-events: none; z-index: 4; }
+        body.xmas #xmas-snow, body.xmas #xmas-lights { display: block; }
+        #xmas-lights svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        #xmas-lights .bulb { position: absolute; width: 9px; height: 12px; border-radius: 50% 50% 55% 55%; transform: translate(-50%, 0); animation: xmasBlink 2.4s ease-in-out infinite; }
+        @keyframes xmasBlink { 0%, 100% { opacity: .45; filter: brightness(.8); } 50% { opacity: 1; filter: brightness(1.25); } }
+        @media (prefers-reduced-motion: reduce) { #xmas-lights .bulb { animation: none; opacity: .9; } }
+        /* Thème Noël : accent rouge et or à la place du vert Spotify */
+        body.xmas { --spotify-green: #d62839; --accent-rgb: 214, 40, 57; --accent-hover: #e8505b; }
+        body.xmas .progress-bar-fill, body.xmas #mini-player-progress-fill, body.xmas #pip-progress-fill, body.xmas #clip-progress-fill { background: linear-gradient(90deg, #d62839, var(--xmas-gold)); }
+        body.xmas .lyric-line.active { text-shadow: 0 0 18px rgba(242, 193, 78, 0.35); }
+        #xmas-hat { display: none; position: absolute; z-index: 5; pointer-events: none; transform-origin: 30% 90%; transform: rotate(-14deg); filter: drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+        #xmas-hat svg { display: block; width: 100%; height: 100%; }
+        body.xmas #xmas-hat.show { display: block; }
         .deco-frame img { display: block; width: 100%; height: auto; }
         body.ui-refined .deco-frame { border-radius: var(--ui-radius); border: 1px solid var(--ui-line); box-shadow: 0 18px 50px rgba(0,0,0,0.38); }
         .lyrics-section::-webkit-scrollbar { width: 0px; }
@@ -517,15 +535,15 @@
 
         /* ---- Style du titre ---- */
         @keyframes titre-anim-neon-flicker {
-            0%, 100% { text-shadow: 0 0 4px rgba(29,185,84,0.9), 0 0 10px rgba(29,185,84,0.6), 0 0 18px rgba(29,185,84,0.4); }
-            50% { text-shadow: 0 0 2px rgba(29,185,84,0.5), 0 0 5px rgba(29,185,84,0.3), 0 0 8px rgba(29,185,84,0.2); }
+            0%, 100% { text-shadow: 0 0 4px rgba(var(--accent-rgb),0.9), 0 0 10px rgba(var(--accent-rgb),0.6), 0 0 18px rgba(var(--accent-rgb),0.4); }
+            50% { text-shadow: 0 0 2px rgba(var(--accent-rgb),0.5), 0 0 5px rgba(var(--accent-rgb),0.3), 0 0 8px rgba(var(--accent-rgb),0.2); }
         }
         @keyframes titre-anim-neon-in {
             0% { opacity: 0.2; text-shadow: none; }
             30% { opacity: 1; text-shadow: none; }
             32% { opacity: 0.3; }
-            40% { opacity: 1; text-shadow: 0 0 4px rgba(29,185,84,0.9), 0 0 10px rgba(29,185,84,0.6); }
-            100% { opacity: 1; text-shadow: 0 0 4px rgba(29,185,84,0.9), 0 0 10px rgba(29,185,84,0.6), 0 0 18px rgba(29,185,84,0.4); }
+            40% { opacity: 1; text-shadow: 0 0 4px rgba(var(--accent-rgb),0.9), 0 0 10px rgba(var(--accent-rgb),0.6); }
+            100% { opacity: 1; text-shadow: 0 0 4px rgba(var(--accent-rgb),0.9), 0 0 10px rgba(var(--accent-rgb),0.6), 0 0 18px rgba(var(--accent-rgb),0.4); }
         }
         #track-title.titre-anim-neon { animation: titre-anim-neon-in 1.1s ease forwards, titre-anim-neon-flicker 2.5s ease-in-out 1.1s infinite; }
         @keyframes titre-anim-breathing { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
@@ -690,20 +708,20 @@
         }
 
         @keyframes paroles-anim-glowpulse {
-            0%, 100% { text-shadow: 0 0 8px rgba(29,185,84,0.8), 0 0 16px rgba(29,185,84,0.4); }
-            50% { text-shadow: 0 0 18px rgba(29,185,84,1), 0 0 32px rgba(29,185,84,0.65); }
+            0%, 100% { text-shadow: 0 0 8px rgba(var(--accent-rgb),0.8), 0 0 16px rgba(var(--accent-rgb),0.4); }
+            50% { text-shadow: 0 0 18px rgba(var(--accent-rgb),1), 0 0 32px rgba(var(--accent-rgb),0.65); }
         }
         .lyric-line.paroles-style-glowpulse.active { animation: paroles-anim-glowpulse 1.4s ease-in-out infinite; }
 
         @keyframes paroles-anim-colorflash {
             0% { color: #ffffff; }
-            30% { color: var(--spotify-green); text-shadow: 0 0 14px rgba(29,185,84,0.9); }
+            30% { color: var(--spotify-green); text-shadow: 0 0 14px rgba(var(--accent-rgb),0.9); }
             100% { color: #ffffff; }
         }
         .lyric-line.paroles-style-colorflash.active { animation: paroles-anim-colorflash 0.7s ease; }
 
         .lyric-line.paroles-style-highlight.active {
-            background: rgba(29, 185, 84, 0.2); border-radius: 8px; padding: 2px 10px;
+            background: rgba(var(--accent-rgb), 0.2); border-radius: 8px; padding: 2px 10px;
             margin-left: -10px; margin-right: -10px; transition: background 0.3s ease;
         }
 
@@ -720,9 +738,9 @@
         @keyframes paroles-anim-bounce { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-9px); } 55% { transform: translateY(2px); } 75% { transform: translateY(-3px); } }
         .lyric-line.paroles-style-bounce.active { display: inline-block; animation: paroles-anim-bounce 0.6s cubic-bezier(0.36, 0, 0.66, 1) both; }
 
-        @keyframes paroles-anim-neonbox-in { 0% { opacity: 0; box-shadow: 0 0 0 rgba(29,185,84,0); } 100% { opacity: 1; box-shadow: 0 0 12px 2px rgba(29,185,84,0.55), inset 0 0 8px rgba(29,185,84,0.35); } }
+        @keyframes paroles-anim-neonbox-in { 0% { opacity: 0; box-shadow: 0 0 0 rgba(var(--accent-rgb),0); } 100% { opacity: 1; box-shadow: 0 0 12px 2px rgba(var(--accent-rgb),0.55), inset 0 0 8px rgba(var(--accent-rgb),0.35); } }
         .lyric-line.paroles-style-neonbox.active {
-            display: inline-block; border: 1px solid rgba(29,185,84,0.8); border-radius: 8px;
+            display: inline-block; border: 1px solid rgba(var(--accent-rgb),0.8); border-radius: 8px;
             padding: 2px 12px; margin-left: -12px; margin-right: -12px;
             animation: paroles-anim-neonbox-in 0.45s ease forwards;
         }
@@ -832,7 +850,7 @@
         #divoom-icons .dv-dev { display: inline-flex !important; align-items: center !important; gap: 6px !important; background: none !important; border: none !important; padding: 2px !important; margin: 0 !important; width: auto !important; height: auto !important; min-width: 0 !important; border-radius: 8px !important; cursor: pointer; box-shadow: none !important; }
         #divoom-icons .dv-dev img { object-fit: contain; width: auto; }
         #divoom-icons .dv-led { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e53935; box-shadow: 0 0 6px #e53935; flex: none; }
-        #divoom-icons .dv-led.ok { background: #1ed760; box-shadow: 0 0 6px #1ed760; }
+        #divoom-icons .dv-led.ok { background: var(--accent-hover, #1ed760); box-shadow: 0 0 6px var(--accent-hover, #1ed760); }
         #divoom-icons .dv-led.try { background: #2196f3; box-shadow: 0 0 6px #2196f3; animation: dvPulse 0.9s ease-in-out infinite; }
         @keyframes dvPulse { 50% { opacity: 0.3; } }
         #lecture-en-cours-title { white-space: nowrap; }
@@ -1085,7 +1103,7 @@
             border-radius: 3px;
             transition: width 0.2s linear;
         }
-        .progress-bar-bg:hover .progress-bar-fill { background: #1ed760; }
+        .progress-bar-bg:hover .progress-bar-fill { background: var(--accent-hover, #1ed760); }
 
         /* ---- Styles de la barre de progression (menu déroulant "Style de la barre de progression").
            Les dégradés sont étirés sur TOUTE la largeur de la barre (--bar-w, posée par JS) : la couleur
@@ -1096,7 +1114,7 @@
         @keyframes pf-stripes { from { background-position: 0 0, 0 0; } to { background-position: 17px 0, 0 0; } }
         @keyframes pf-shimmer { from { background-position: 150% 0, 0 0; } to { background-position: -50% 0, 0 0; } }
         @keyframes pf-flame { 0%, 100% { box-shadow: 0 0 6px 1px rgba(255,90,0,0.7), 0 -2px 10px rgba(255,170,0,0.5); } 50% { box-shadow: 0 0 10px 3px rgba(255,120,0,0.9), 0 -4px 14px rgba(255,210,0,0.7); } }
-        @keyframes pf-pulse { 0%, 100% { filter: brightness(1); box-shadow: 0 0 4px rgba(29,185,84,0.5); } 50% { filter: brightness(1.45); box-shadow: 0 0 14px 3px rgba(29,185,84,0.9); } }
+        @keyframes pf-pulse { 0%, 100% { filter: brightness(1); box-shadow: 0 0 4px rgba(var(--accent-rgb),0.5); } 50% { filter: brightness(1.45); box-shadow: 0 0 14px 3px rgba(var(--accent-rgb),0.9); } }
         @keyframes pf-eq { from { transform: scaleY(0.5); } to { transform: scaleY(1); } }
         body.playback-paused[class*="progress-style-"] #progress-fill,
         body.playback-paused[class*="progress-style-"] #progress-fill::after { animation-play-state: paused; }
@@ -1140,7 +1158,7 @@
         body.progress-style-rayures .progress-bar-bg { height: 8px; border-radius: 4px; }
         body.progress-style-rayures #progress-fill {
             border-radius: 4px;
-            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 6px, transparent 6px 12px), linear-gradient(90deg, #1DB954, #8de65c);
+            background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 6px, transparent 6px 12px), linear-gradient(90deg, var(--spotify-green), #8de65c);
             background-size: auto, var(--bar-w, 100%) 100%;
             animation: pf-stripes 0.8s linear infinite;
         }
@@ -1156,7 +1174,7 @@
         body.progress-style-egaliseur .progress-bar-bg { height: 14px; background: transparent; }
         body.progress-style-egaliseur #progress-fill {
             border-radius: 0; transform-origin: bottom center;
-            background-image: linear-gradient(90deg, #1DB954, #e2ff4d);
+            background-image: linear-gradient(90deg, var(--spotify-green), #e2ff4d);
             -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px); mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px);
             animation: pf-eq 0.7s ease-in-out infinite alternate;
         }
@@ -1182,10 +1200,10 @@
         }
 
         /* 11) Comète : traîne qui s'éclaircit + tête lumineuse */
-        body.progress-style-comete #progress-fill { background-image: linear-gradient(90deg, rgba(29,185,84,0), rgba(29,185,84,0.85) 70%, #ffffff); background-size: 100% 100%; }
+        body.progress-style-comete #progress-fill { background-image: linear-gradient(90deg, rgba(var(--accent-rgb),0), rgba(var(--accent-rgb),0.85) 70%, #ffffff); background-size: 100% 100%; }
         body.progress-style-comete #progress-fill::after {
             content: ''; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
-            background: #fff; box-shadow: 0 0 8px 3px rgba(29,185,84,0.9), 0 0 18px 6px rgba(29,185,84,0.5);
+            background: #fff; box-shadow: 0 0 8px 3px rgba(var(--accent-rgb),0.9), 0 0 18px 6px rgba(var(--accent-rgb),0.5);
         }
 
         /* 13) Couleurs de la pochette : dégradé de la 1re couleur principale vers la 2e (--pf-c1 / --pf-c2) */
@@ -1223,7 +1241,7 @@
 
         /* 12) Pulsation */
         body.progress-style-pulsation .progress-bar-bg { height: 6px; }
-        body.progress-style-pulsation #progress-fill { background-image: linear-gradient(90deg, #0f7a37, #1DB954, #7dffa8); animation: pf-pulse 1.2s ease-in-out infinite; }
+        body.progress-style-pulsation #progress-fill { background-image: linear-gradient(90deg, #0f7a37, var(--spotify-green), #7dffa8); animation: pf-pulse 1.2s ease-in-out infinite; }
 
 
         /* ================= DESIGN ÉPURÉ (réglage « Design épuré », 1er des Paramètres) =================
@@ -1583,8 +1601,8 @@
 }
 
 @keyframes disco-glow {
-    from { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #1DB954); }
-    to   { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #1DB954); }
+    from { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px var(--spotify-green)); }
+    to   { filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px var(--spotify-green)); }
 }
 
 </style>
@@ -1592,6 +1610,8 @@
 <body>
     <script>try { if (localStorage.getItem('uiRefinedEnabled') !== 'false') document.body.classList.add('ui-refined'); } catch (e) {} // avant tout affichage : plus de flash de l'ancien accueil</script>
     <div class="background-aurora" id="bg-aurora"></div>
+    <canvas id="xmas-snow"></canvas>
+    <div id="xmas-lights"></div>
     
     <canvas id="home-fx"></canvas>
     <div id="login-section">
@@ -1746,6 +1766,13 @@
     <span style="font-size: 0.85rem; color: var(--text-grey);">Pub enceinte : un encadré image sous les paroles</span>
     <label class="switch">
         <input type="checkbox" id="pub-enceinte-toggle" onchange="toggleDeco('pub', this.checked)">
+        <span class="slider"></span>
+    </label>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <span style="font-size: 0.85rem; color: var(--text-grey);">Mode Noël : neige, guirlande, bonnet sur la pochette, accent rouge et or</span>
+    <label class="switch">
+        <input type="checkbox" id="xmas-toggle" onchange="toggleXmas(this.checked)">
         <span class="slider"></span>
     </label>
 </div>
@@ -2442,6 +2469,7 @@
                 </div>
                 <canvas id="cover-fx"></canvas>
                 <img id="track-art" src="" alt="" style="display:none;" crossorigin="anonymous">
+                <div id="xmas-hat" aria-hidden="true"><svg viewBox="0 0 100 84"><path d="M8 66 C14 30 38 10 66 12 C80 13 90 24 92 40 L94 66 Z" fill="#d62839"/><path d="M66 12 C84 8 98 18 98 34" fill="none" stroke="#d62839" stroke-width="12" stroke-linecap="round"/><path d="M16 56 C22 34 40 20 62 18" fill="none" stroke="#ef5a68" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="97" cy="38" r="10" fill="#fff"/><rect x="2" y="60" width="96" height="20" rx="10" fill="#fff"/><rect x="2" y="60" width="96" height="20" rx="10" fill="none" stroke="#e9e9ef" stroke-width="1.5"/></svg></div>
                 <div id="track-art-ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 7.2a4.8 4.8 0 0 1 4.8 4.8" opacity="0.55"/><path d="M12 16.8A4.8 4.8 0 0 1 7.2 12" opacity="0.55"/></svg></div>
                 <div id="queue-peek" style="display:none; position:absolute; z-index:6;"></div>
                 <h3 id="track-title">Aucune lecture</h3>
@@ -2720,7 +2748,7 @@ const clientId = "91d4165085fd4ed3bd281f16667d64bc";
                 styleTag.id = 'lyrics-easter-egg-style';
                 // La ligne active (.lyric-line.active) garde sa propre couleur/effet — on exclut
                 // aussi les lignes utilisant un style d'animation de paroles pour ne pas les écraser.
-                styleTag.textContent = `.lyric-line:not(.active):not(.paroles-anim-line) { color: #1DB954 !important; }`;
+                styleTag.textContent = `.lyric-line:not(.active):not(.paroles-anim-line) { color: var(--spotify-green) !important; }`;
                 document.head.appendChild(styleTag);
             }
         }
@@ -5291,7 +5319,7 @@ function decoImgFail(img) { // « décor studio » : on essaie les extensions co
 }
 // ----- Pub enceinte : plusieurs images qui défilent (pub1.png … pub6.png) -----
 // Une image absente est sautée immédiatement ; aucune image trouvée = encadré masqué.
-const PUB_COUNT = 6, PUB_EXTS = ['.png', '.jpg', '.jpeg'];   // pub1 … pub6, en .png ou .jpg (ou .jpeg)
+const PUB_COUNT = 6, PUB_EXTS = ['.png', '.jpg', '.jpeg', '.webp'];   // pub1 … pub6, en .png, .jpg, .jpeg ou .webp
 let PUB_MS = 6000, pubTimer = null, pubIdx = -1, pubMissing = {}, pubFound = {}, pubShown = '', pubBusy = false;
 function pubProbe(n, k, cb) { // essaie pub<n>.png puis .jpg puis .jpeg
     if (k >= PUB_EXTS.length) { cb(''); return; }
@@ -5322,6 +5350,60 @@ function pubSync(on) {
     if (!on) { pubShown = ''; pubIdx = -1; pubMissing = {}; pubFound = {}; const im = document.getElementById('deco-pub-img'); if (im) { im.style.opacity = 0; im.removeAttribute('src'); } return; }
     pubNext(); pubTimer = setInterval(pubNext, PUB_MS);
 }
+// ----- Mode Noël : neige douce (canvas) + guirlande lumineuse (désactivé par défaut) -----
+let xmasOn = false, xmasRaf = 0, xmasFlakes = [], xmasW = 0, xmasH = 0, xmasLast = 0;
+try { xmasOn = localStorage.getItem('xmasMode') === 'true'; } catch (e) {}
+function toggleXmas(on) { xmasOn = !!on; try { localStorage.setItem('xmasMode', xmasOn ? 'true' : 'false'); } catch (e) {} xmasSync(); }
+function xmasBuildLights() {
+    const box = document.getElementById('xmas-lights'); if (!box) return;
+    const W = window.innerWidth || 800, gap = W < 600 ? 34 : 46, n = Math.ceil(W / gap) + 1, seg = 5, cols = ['#e5383b', '#ffd166', '#2ec4b6', '#4cc9f0', '#ff9f1c'];
+    const yAt = x => 4 + 9 * Math.sin(Math.PI * ((x / gap) % seg) / seg);
+    let pts = '', html = '';
+    for (let i = 0; i < n; i++) { const x = i * gap, y = yAt(x); pts += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); const c = cols[i % cols.length]; html += '<i class="bulb" style="left:' + x.toFixed(1) + 'px;top:' + (y + 1).toFixed(1) + 'px;background:' + c + ';box-shadow:0 0 10px 2px ' + c + ';animation-delay:' + ((i * 0.37) % 2.4).toFixed(2) + 's"></i>'; }
+    box.innerHTML = '<svg viewBox="0 0 ' + W + ' 30" preserveAspectRatio="none"><path d="' + pts + '" fill="none" stroke="rgba(20,20,20,.85)" stroke-width="1.4"/></svg>' + html;
+}
+function xmasResize() {
+    const cv = document.getElementById('xmas-snow'); if (!cv) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5); xmasW = window.innerWidth; xmasH = window.innerHeight;
+    cv.width = Math.round(xmasW * dpr); cv.height = Math.round(xmasH * dpr); cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(90, Math.max(35, xmasW / 16)));
+    xmasFlakes = []; for (let i = 0; i < n; i++) xmasFlakes.push({ x: Math.random() * xmasW, y: Math.random() * xmasH, r: 1 + Math.random() * 2.6, v: 18 + Math.random() * 34, ph: Math.random() * 6.28, sw: 8 + Math.random() * 18 });
+}
+function xmasFrame(ts) {
+    xmasRaf = 0; if (!xmasOn) return;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, paused = document.hidden || (typeof animPaused !== 'undefined' && animPaused) || reduce;
+    const cv = document.getElementById('xmas-snow'), ctx = cv && cv.getContext('2d'); if (!ctx) return;
+    const dt = Math.min(0.05, (ts - (xmasLast || ts)) / 1000); xmasLast = ts;
+    if (!paused) {
+        ctx.clearRect(0, 0, xmasW, xmasH);
+        for (const f of xmasFlakes) {
+            f.y += f.v * dt; f.ph += dt * 0.8; const x = f.x + Math.sin(f.ph) * f.sw;
+            if (f.y > xmasH + 6) { f.y = -6; f.x = Math.random() * xmasW; }
+            ctx.globalAlpha = 0.35 + f.r / 6; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, f.y, f.r, 0, 6.2832); ctx.fill();
+        }
+    }
+    xmasRaf = requestAnimationFrame(xmasFrame);
+}
+function xmasHatPlace() { // bonnet posé sur la pochette (ou sur le disque vinyle), au coin haut-gauche
+    const hat = document.getElementById('xmas-hat'); if (!hat) return;
+    const art = document.getElementById('track-art'), ph = document.getElementById('track-art-ph'), card = document.getElementById('np-card');
+    const vis = el => el && el.offsetWidth > 0 && getComputedStyle(el).display !== 'none';
+    const el = vis(art) ? art : (vis(ph) ? ph : null);
+    if (!xmasOn || !el || !card || el.offsetParent !== card || document.body.classList.contains('np-clearing')) { hat.classList.remove('show'); return; }
+    const s = el.offsetWidth, w = s * 0.52, h = w * 0.84, vinyl = /pochette-anim-vinyle-active/.test(art ? art.className : ''), off = vinyl ? s * 0.1 : 0;
+    hat.style.width = w + 'px'; hat.style.height = h + 'px'; hat.style.left = (el.offsetLeft - s * 0.03 + off) + 'px'; hat.style.top = (el.offsetTop - h * 0.68 + off) + 'px';
+    hat.classList.add('show');
+}
+let xmasHatT = 0;
+function xmasSync() {
+    document.body.classList.toggle('xmas', xmasOn);
+    const t = document.getElementById('xmas-toggle'); if (t && t.checked !== xmasOn) t.checked = xmasOn;
+    clearInterval(xmasHatT); xmasHatT = 0; try { xmasHatPlace(); } catch (e) {}
+    if (xmasOn) { xmasHatT = setInterval(() => { try { xmasHatPlace(); } catch (e) {} }, 400); xmasBuildLights(); xmasResize(); xmasLast = 0; if (!xmasRaf) xmasRaf = requestAnimationFrame(xmasFrame); }
+    else { if (xmasRaf) cancelAnimationFrame(xmasRaf); xmasRaf = 0; const cv = document.getElementById('xmas-snow'); if (cv && cv.getContext) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
+}
+let xmasRz = 0; window.addEventListener('resize', () => { if (!xmasOn) return; clearTimeout(xmasRz); xmasRz = setTimeout(() => { xmasBuildLights(); xmasResize(); }, 200); });
+document.addEventListener('DOMContentLoaded', xmasSync); window.addEventListener('load', xmasSync);
 function toggleDeco(k, on) {
     try { localStorage.setItem(DECO_KEYS[k], on ? 'true' : 'false'); } catch (e) {}
     decoSync();
@@ -5682,7 +5764,7 @@ function bubblesFrame(ts) {
 setInterval(() => { try { bubblesSync(); } catch (e) {} }, 500);
 
 // ===== Icônes à la place des emoji (réglage « Désactiver les boutons emoji ») =====
-const ICON_DATA = {"recherche":["<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5L21 21\"/>","s"],"commande-vocale":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M9 8.5v4M12 7v7M15 9v3\"/>","s"],"micro":["<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6\"/>","s"],"bibliotheque":["<path d=\"M4.5 4v16M9.5 4v16\"/><path d=\"M14.5 5.5l5 14.5\"/>","s"],"aimes":["<path d=\"M12 20.5s-8.5-5.2-8.5-11A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.7c0 5.8-8.5 11-8.5 11z\"/>","s"],"enregistrer":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\"/>","s"],"recents":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2\"/>","s"],"profil":["<circle cx=\"12\" cy=\"8.5\" r=\"4\"/><path d=\"M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6\"/>","s"],"volume":["<path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/>","s"],"appareil":["<rect x=\"3\" y=\"5\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M7 19h6M10 15v4\"/><rect x=\"17.5\" y=\"9\" width=\"3.5\" height=\"9\" rx=\"1\"/>","s"],"playlists":["<path d=\"M9 17.5V5.5l10-2v12\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"15.5\" r=\"2.5\"/>","s"],"file-attente":["<path d=\"M4 6h11M4 11h8M4 16h6\"/><path d=\"M15.5 13.5l5 3.2-5 3.2z\" fill=\"currentColor\"/>","s"],"top-titres":["<rect x=\"9\" y=\"4.5\" width=\"6\" height=\"15.5\"/><rect x=\"3\" y=\"10\" width=\"6\" height=\"10\"/><rect x=\"15\" y=\"13\" width=\"6\" height=\"7\"/>","s"],"parametres":["<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>","s"],"statistiques":["<path d=\"M5 20V12M10 20V5M15 20V9M20 20V14\"/>","s"],"sons":["<path d=\"M4 10v4h3l8 4V6L7 10z\"/><path d=\"M18.5 9.5a3.5 3.5 0 0 1 0 5\"/><path d=\"M7 14l1.2 5h2.5l-1-4.2\"/>","s"],"mode-dj":["<path d=\"M4 15v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3.5\" y=\"14\" width=\"4\" height=\"6.5\" rx=\"1.5\"/><rect x=\"16.5\" y=\"14\" width=\"4\" height=\"6.5\" rx=\"1.5\"/>","s"],"anecdote-dj":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01\" stroke-width=\"2.6\"/>","s"],"puzzle":["<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"16.5\" cy=\"16.5\" r=\"3.5\"/>","s"],"blind-test":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>","s"],"quiz":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.5 9.5a2.6 2.6 0 1 1 3.7 2.4c-.9.5-1.2 1-1.2 1.9\"/><path d=\"M12 16.8h.01\" stroke-width=\"2.4\"/>","s"],"paroles":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M8 9h8M8 12.5h5\"/>","s"],"drive-musique":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M6.5 8.5a6.5 6.5 0 0 1 4-2.5\"/>","s"],"feux-artifice":["<path d=\"M15.2 12.0L20.6 12.0M14.3 14.3L18.1 18.1M12.0 15.2L12.0 20.6M9.7 14.3L5.9 18.1M8.8 12.0L3.4 12.0M9.7 9.7L5.9 5.9M12.0 8.8L12.0 3.4M14.3 9.7L18.1 5.9\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>","s"],"inverser":["<path d=\"M4 8h15l-3.5-3.5M20 16H5l3.5 3.5\"/>","s"],"ecran-vide":["<rect x=\"3\" y=\"5\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M4 4l16 16\"/>","s"],"reconnecter":["<path d=\"M13 3L5 13.5h6l-1 7.5 8-10.5h-6z\"/>","s"],"brancher":["<path d=\"M9 3v5M15 3v5\"/><path d=\"M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z\"/><path d=\"M12 17v4\"/>","s"],"tester":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.5 8.5l6 3.5-6 3.5z\" fill=\"currentColor\"/>","s"],"identifier":["<circle cx=\"10\" cy=\"10\" r=\"6\"/><path d=\"M14.5 14.5L20.5 20.5M8 10h4\"/>","s"],"deconnecter":["<path d=\"M12 5l7 9H5z\"/><path d=\"M5 18.5h14\"/>","s"],"arreter":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" fill=\"currentColor\" stroke=\"none\"/>","s"],"sauvegarder":["<path d=\"M12 4v11M7.5 10.5L12 15l4.5-4.5\"/><path d=\"M4.5 16v3.5h15V16\"/>","s"],"aleatoire":["<path d=\"M3.5 7h3.5c2.5 0 3.5 1.5 5 4s2.5 4 5 4h3M3.5 17h3.5c1.4 0 2.3-.5 3.1-1.4M12.5 8.4C13.4 7.5 14.4 7 16 7h3.5\"/><path d=\"M17.5 4.5l3 2.5-3 2.5M17.5 12.5l3 2.5-3 2.5\"/>","s"],"precedent":["<rect x=\"5\" y=\"5\" width=\"2.4\" height=\"14\" rx=\"0.8\"/><path d=\"M19 5.5v13L9 12z\" stroke-linejoin=\"round\"/>","f"],"lecture":["<path d=\"M7 4.5v15l13-7.5z\" stroke-linejoin=\"round\"/>","f"],"pause":["<rect x=\"6\" y=\"4.5\" width=\"4\" height=\"15\" rx=\"1\"/><rect x=\"14\" y=\"4.5\" width=\"4\" height=\"15\" rx=\"1\"/>","f"],"suivant":["<rect x=\"16.6\" y=\"5\" width=\"2.4\" height=\"14\" rx=\"0.8\"/><path d=\"M5 5.5v13L15 12z\" stroke-linejoin=\"round\"/>","f"],"repeter":["<path d=\"M17 3.5l3 3-3 3M4 11V9.5A3 3 0 0 1 7 6.5h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4\"/>","s"],"aime-non":["<path d=\"M12 20.5s-8.5-5.2-8.5-11A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.7c0 5.8-8.5 11-8.5 11z\"/>","s"],"aime-oui":["<path d=\"M12 20.5s-8.5-5.2-8.5-11A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.7c0 5.8-8.5 11-8.5 11z\" fill=\"#1ed760\" stroke=\"#1ed760\"/>","c"],"boite-outils":["<rect x=\"3\" y=\"8\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2M3 13h18M11 13v2.5h2V13\"/>","s"],"fermer":["<path d=\"M5 5l14 14M19 5L5 19\"/>","s"],"afficher":["<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","s"],"masquer":["<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M4 4l16 16\"/>","s"],"plein-ecran":["<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>","s"],"pause-animations":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M10 8.8v6.4M14 8.8v6.4\"/>","s"],"reprendre-animations":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M10.2 8.6l5 3.4-5 3.4z\" fill=\"currentColor\"/>","s"],"plus":["<path d=\"M12 5v14M5 12h14\"/>","s"],"enceinte":["<rect x=\"6\" y=\"3\" width=\"12\" height=\"18\" rx=\"2.5\"/><circle cx=\"12\" cy=\"14.5\" r=\"3.3\"/><circle cx=\"12\" cy=\"7.5\" r=\"1.1\" fill=\"currentColor\"/>","s"],"ecran-led":["<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"12\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"12\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"16\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"16\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"16\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>","s"],"voyant-ok":["<circle cx=\"12\" cy=\"12\" r=\"6.5\" fill=\"#1ed760\" stroke=\"none\"/>","c"],"voyant-essai":["<circle cx=\"12\" cy=\"12\" r=\"6.5\" fill=\"#3b9cff\" stroke=\"none\"/>","c"],"voyant-erreur":["<circle cx=\"12\" cy=\"12\" r=\"6.5\" fill=\"#ff4d4f\" stroke=\"none\"/>","c"],"ajouter-file":["<path d=\"M4 6h11M4 11h8M4 16h6\"/><path d=\"M17 12v8M13 16h8\"/>","s"],"telecharger-paroles":["<path d=\"M6 3h8l4 4v5\"/><path d=\"M6 3v18h6\"/><path d=\"M9 10h6M9 13.5h3\"/><path d=\"M17.5 15v6M14.5 18.5l3 3 3-3\"/>","s"],"clip":["<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M10 9.5l5 2.5-5 2.5z\" fill=\"currentColor\"/>","s"],"paroles-flottantes":["<rect x=\"3\" y=\"4\" width=\"18\" height=\"14\" rx=\"2\"/><rect x=\"11\" y=\"11\" width=\"8\" height=\"5\" rx=\"1\" fill=\"currentColor\"/>","s"],"sous-titres":["<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 11h4M13 11h4M7 14.5h6M15 14.5h2\"/>","s"],"pochette-pixel":["<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16\"/>","s"],"pochette-couleur":["<path d=\"M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.5-2.2-.5-1.2.2-2.3 1.5-2.3h2A3.5 3.5 0 0 0 20.5 12 8.5 8.5 0 0 0 12 3.5z\"/><circle cx=\"8\" cy=\"11\" r=\"1\" fill=\"currentColor\"/><circle cx=\"11\" cy=\"7.5\" r=\"1\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1\" fill=\"currentColor\"/>","s"],"image-artiste":["<circle cx=\"12\" cy=\"8\" r=\"3.8\"/><path d=\"M5 20c.8-3.8 3.6-5.5 7-5.5s6.2 1.7 7 5.5\"/><path d=\"M19 3l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z\"/>","s"],"defilement":["<path d=\"M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6\"/><path d=\"M18 3v4h-4M6 21v-4h4\"/>","s"],"aurore":["<path d=\"M3 17c3-1 4-5 7-5s4 4 7 4 3-2 4-3\"/><path d=\"M3 12c3-1 4-6 7-6s4 4 7 4 3-1 4-2\"/><path d=\"M3 21h18\"/>","s"],"paroles-defilantes":["<path d=\"M4 6h16M4 11h16M4 16h10\"/><path d=\"M18 14v6M15.5 17.5L18 20l2.5-2.5\"/>","s"],"combo":["<path d=\"M6 4v16M12 4v16M18 4v16\"/><rect x=\"4\" y=\"13\" width=\"4\" height=\"3.5\" rx=\"1\" fill=\"currentColor\"/><rect x=\"10\" y=\"7\" width=\"4\" height=\"3.5\" rx=\"1\" fill=\"currentColor\"/><rect x=\"16\" y=\"11\" width=\"4\" height=\"3.5\" rx=\"1\" fill=\"currentColor\"/>","s"],"valide":["<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#1ed760\" stroke=\"none\"/><path d=\"M8 12.3l2.8 2.8 5.5-5.6\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","c"],"paroles-introuvables":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M9.6 8.8a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7\"/><path d=\"M12 14.3h.01\" stroke-width=\"2.4\"/>","s"],"chargement-disque":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 6.5a5.5 5.5 0 0 1 5.5 5.5\" stroke-width=\"2.2\"/>","s"],"karaoke":["<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><path d=\"M7 9.5h10M5.5 12.5h13M8 15.5h8\"/>","s"],"spotify":["<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M6.8 9.4c3.4-1.1 7-.8 10.2.9M7.6 12.6c2.8-.8 5.6-.6 8.1.8M8.4 15.6c2.2-.5 4.3-.3 6.1.7\"/>","s"],"gdevelop":["<rect x=\"2.5\" y=\"7\" width=\"19\" height=\"10.5\" rx=\"5.2\"/><path d=\"M7.6 10.2v4M5.6 12.2h4\"/><circle cx=\"15.4\" cy=\"11.2\" r=\"0.9\"/><circle cx=\"18\" cy=\"13.4\" r=\"0.9\"/>","s"],"chante":["<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/>","s"]};
+const ICON_DATA = {"recherche":["<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\"/><path d=\"M15.5 15.5L21 21\"/>","s"],"commande-vocale":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M9 8.5v4M12 7v7M15 9v3\"/>","s"],"micro":["<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6\"/>","s"],"bibliotheque":["<path d=\"M4.5 4v16M9.5 4v16\"/><path d=\"M14.5 5.5l5 14.5\"/>","s"],"aimes":["<path d=\"M12 20.5s-8.5-5.2-8.5-11A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.7c0 5.8-8.5 11-8.5 11z\"/>","s"],"enregistrer":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"currentColor\"/>","s"],"recents":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2\"/>","s"],"profil":["<circle cx=\"12\" cy=\"8.5\" r=\"4\"/><path d=\"M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6\"/>","s"],"volume":["<path d=\"M4 9.5h3.5L12 5.5v13l-4.5-4H4z\"/><path d=\"M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/>","s"],"appareil":["<rect x=\"3\" y=\"5\" width=\"14\" height=\"10\" rx=\"1.5\"/><path d=\"M7 19h6M10 15v4\"/><rect x=\"17.5\" y=\"9\" width=\"3.5\" height=\"9\" rx=\"1\"/>","s"],"playlists":["<path d=\"M9 17.5V5.5l10-2v12\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"15.5\" r=\"2.5\"/>","s"],"file-attente":["<path d=\"M4 6h11M4 11h8M4 16h6\"/><path d=\"M15.5 13.5l5 3.2-5 3.2z\" fill=\"currentColor\"/>","s"],"top-titres":["<rect x=\"9\" y=\"4.5\" width=\"6\" height=\"15.5\"/><rect x=\"3\" y=\"10\" width=\"6\" height=\"10\"/><rect x=\"15\" y=\"13\" width=\"6\" height=\"7\"/>","s"],"parametres":["<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>","s"],"statistiques":["<path d=\"M5 20V12M10 20V5M15 20V9M20 20V14\"/>","s"],"sons":["<path d=\"M4 10v4h3l8 4V6L7 10z\"/><path d=\"M18.5 9.5a3.5 3.5 0 0 1 0 5\"/><path d=\"M7 14l1.2 5h2.5l-1-4.2\"/>","s"],"mode-dj":["<path d=\"M4 15v-3a8 8 0 0 1 16 0v3\"/><rect x=\"3.5\" y=\"14\" width=\"4\" height=\"6.5\" rx=\"1.5\"/><rect x=\"16.5\" y=\"14\" width=\"4\" height=\"6.5\" rx=\"1.5\"/>","s"],"anecdote-dj":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01\" stroke-width=\"2.6\"/>","s"],"puzzle":["<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"16.5\" cy=\"16.5\" r=\"3.5\"/>","s"],"blind-test":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>","s"],"quiz":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.5 9.5a2.6 2.6 0 1 1 3.7 2.4c-.9.5-1.2 1-1.2 1.9\"/><path d=\"M12 16.8h.01\" stroke-width=\"2.4\"/>","s"],"paroles":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M8 9h8M8 12.5h5\"/>","s"],"drive-musique":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M6.5 8.5a6.5 6.5 0 0 1 4-2.5\"/>","s"],"feux-artifice":["<path d=\"M15.2 12.0L20.6 12.0M14.3 14.3L18.1 18.1M12.0 15.2L12.0 20.6M9.7 14.3L5.9 18.1M8.8 12.0L3.4 12.0M9.7 9.7L5.9 5.9M12.0 8.8L12.0 3.4M14.3 9.7L18.1 5.9\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"currentColor\"/>","s"],"inverser":["<path d=\"M4 8h15l-3.5-3.5M20 16H5l3.5 3.5\"/>","s"],"ecran-vide":["<rect x=\"3\" y=\"5\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M4 4l16 16\"/>","s"],"reconnecter":["<path d=\"M13 3L5 13.5h6l-1 7.5 8-10.5h-6z\"/>","s"],"brancher":["<path d=\"M9 3v5M15 3v5\"/><path d=\"M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z\"/><path d=\"M12 17v4\"/>","s"],"tester":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.5 8.5l6 3.5-6 3.5z\" fill=\"currentColor\"/>","s"],"identifier":["<circle cx=\"10\" cy=\"10\" r=\"6\"/><path d=\"M14.5 14.5L20.5 20.5M8 10h4\"/>","s"],"deconnecter":["<path d=\"M12 5l7 9H5z\"/><path d=\"M5 18.5h14\"/>","s"],"arreter":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" fill=\"currentColor\" stroke=\"none\"/>","s"],"sauvegarder":["<path d=\"M12 4v11M7.5 10.5L12 15l4.5-4.5\"/><path d=\"M4.5 16v3.5h15V16\"/>","s"],"aleatoire":["<path d=\"M3.5 7h3.5c2.5 0 3.5 1.5 5 4s2.5 4 5 4h3M3.5 17h3.5c1.4 0 2.3-.5 3.1-1.4M12.5 8.4C13.4 7.5 14.4 7 16 7h3.5\"/><path d=\"M17.5 4.5l3 2.5-3 2.5M17.5 12.5l3 2.5-3 2.5\"/>","s"],"precedent":["<rect x=\"5\" y=\"5\" width=\"2.4\" height=\"14\" rx=\"0.8\"/><path d=\"M19 5.5v13L9 12z\" stroke-linejoin=\"round\"/>","f"],"lecture":["<path d=\"M7 4.5v15l13-7.5z\" stroke-linejoin=\"round\"/>","f"],"pause":["<rect x=\"6\" y=\"4.5\" width=\"4\" height=\"15\" rx=\"1\"/><rect x=\"14\" y=\"4.5\" width=\"4\" height=\"15\" rx=\"1\"/>","f"],"suivant":["<rect x=\"16.6\" y=\"5\" width=\"2.4\" height=\"14\" rx=\"0.8\"/><path d=\"M5 5.5v13L15 12z\" stroke-linejoin=\"round\"/>","f"],"repeter":["<path d=\"M17 3.5l3 3-3 3M4 11V9.5A3 3 0 0 1 7 6.5h13M7 20.5l-3-3 3-3M20 13v1.5a3 3 0 0 1-3 3H4\"/>","s"],"aime-non":["<path d=\"M12 20.5s-8.5-5.2-8.5-11A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.7c0 5.8-8.5 11-8.5 11z\"/>","s"],"aime-oui":["<path d=\"M12 20.5s-8.5-5.2-8.5-11A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.7c0 5.8-8.5 11-8.5 11z\" fill=\"var(--accent-hover, #1ed760)\" stroke=\"var(--accent-hover, #1ed760)\"/>","c"],"boite-outils":["<rect x=\"3\" y=\"8\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2M3 13h18M11 13v2.5h2V13\"/>","s"],"fermer":["<path d=\"M5 5l14 14M19 5L5 19\"/>","s"],"afficher":["<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","s"],"masquer":["<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M4 4l16 16\"/>","s"],"plein-ecran":["<path d=\"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5\"/>","s"],"pause-animations":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M10 8.8v6.4M14 8.8v6.4\"/>","s"],"reprendre-animations":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M10.2 8.6l5 3.4-5 3.4z\" fill=\"currentColor\"/>","s"],"plus":["<path d=\"M12 5v14M5 12h14\"/>","s"],"enceinte":["<rect x=\"6\" y=\"3\" width=\"12\" height=\"18\" rx=\"2.5\"/><circle cx=\"12\" cy=\"14.5\" r=\"3.3\"/><circle cx=\"12\" cy=\"7.5\" r=\"1.1\" fill=\"currentColor\"/>","s"],"ecran-led":["<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><circle cx=\"8\" cy=\"8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"8\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"12\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"12\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"16\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"16\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"16\" r=\"1.1\" fill=\"currentColor\" stroke=\"none\"/>","s"],"voyant-ok":["<circle cx=\"12\" cy=\"12\" r=\"6.5\" fill=\"var(--accent-hover, #1ed760)\" stroke=\"none\"/>","c"],"voyant-essai":["<circle cx=\"12\" cy=\"12\" r=\"6.5\" fill=\"#3b9cff\" stroke=\"none\"/>","c"],"voyant-erreur":["<circle cx=\"12\" cy=\"12\" r=\"6.5\" fill=\"#ff4d4f\" stroke=\"none\"/>","c"],"ajouter-file":["<path d=\"M4 6h11M4 11h8M4 16h6\"/><path d=\"M17 12v8M13 16h8\"/>","s"],"telecharger-paroles":["<path d=\"M6 3h8l4 4v5\"/><path d=\"M6 3v18h6\"/><path d=\"M9 10h6M9 13.5h3\"/><path d=\"M17.5 15v6M14.5 18.5l3 3 3-3\"/>","s"],"clip":["<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M10 9.5l5 2.5-5 2.5z\" fill=\"currentColor\"/>","s"],"paroles-flottantes":["<rect x=\"3\" y=\"4\" width=\"18\" height=\"14\" rx=\"2\"/><rect x=\"11\" y=\"11\" width=\"8\" height=\"5\" rx=\"1\" fill=\"currentColor\"/>","s"],"sous-titres":["<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 11h4M13 11h4M7 14.5h6M15 14.5h2\"/>","s"],"pochette-pixel":["<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"1.5\"/><path d=\"M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16\"/>","s"],"pochette-couleur":["<path d=\"M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-1 1.5-2.2-.5-1.2.2-2.3 1.5-2.3h2A3.5 3.5 0 0 0 20.5 12 8.5 8.5 0 0 0 12 3.5z\"/><circle cx=\"8\" cy=\"11\" r=\"1\" fill=\"currentColor\"/><circle cx=\"11\" cy=\"7.5\" r=\"1\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1\" fill=\"currentColor\"/>","s"],"image-artiste":["<circle cx=\"12\" cy=\"8\" r=\"3.8\"/><path d=\"M5 20c.8-3.8 3.6-5.5 7-5.5s6.2 1.7 7 5.5\"/><path d=\"M19 3l.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2z\"/>","s"],"defilement":["<path d=\"M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6\"/><path d=\"M18 3v4h-4M6 21v-4h4\"/>","s"],"aurore":["<path d=\"M3 17c3-1 4-5 7-5s4 4 7 4 3-2 4-3\"/><path d=\"M3 12c3-1 4-6 7-6s4 4 7 4 3-1 4-2\"/><path d=\"M3 21h18\"/>","s"],"paroles-defilantes":["<path d=\"M4 6h16M4 11h16M4 16h10\"/><path d=\"M18 14v6M15.5 17.5L18 20l2.5-2.5\"/>","s"],"combo":["<path d=\"M6 4v16M12 4v16M18 4v16\"/><rect x=\"4\" y=\"13\" width=\"4\" height=\"3.5\" rx=\"1\" fill=\"currentColor\"/><rect x=\"10\" y=\"7\" width=\"4\" height=\"3.5\" rx=\"1\" fill=\"currentColor\"/><rect x=\"16\" y=\"11\" width=\"4\" height=\"3.5\" rx=\"1\" fill=\"currentColor\"/>","s"],"valide":["<circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"var(--accent-hover, #1ed760)\" stroke=\"none\"/><path d=\"M8 12.3l2.8 2.8 5.5-5.6\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>","c"],"paroles-introuvables":["<path d=\"M4 5h16v11H11l-4 4v-4H4z\"/><path d=\"M9.6 8.8a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7\"/><path d=\"M12 14.3h.01\" stroke-width=\"2.4\"/>","s"],"chargement-disque":["<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.2\"/><path d=\"M12 6.5a5.5 5.5 0 0 1 5.5 5.5\" stroke-width=\"2.2\"/>","s"],"karaoke":["<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2.5\"/><path d=\"M7 9.5h10M5.5 12.5h13M8 15.5h8\"/>","s"],"spotify":["<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M6.8 9.4c3.4-1.1 7-.8 10.2.9M7.6 12.6c2.8-.8 5.6-.6 8.1.8M8.4 15.6c2.2-.5 4.3-.3 6.1.7\"/>","s"],"gdevelop":["<rect x=\"2.5\" y=\"7\" width=\"19\" height=\"10.5\" rx=\"5.2\"/><path d=\"M7.6 10.2v4M5.6 12.2h4\"/><circle cx=\"15.4\" cy=\"11.2\" r=\"0.9\"/><circle cx=\"18\" cy=\"13.4\" r=\"0.9\"/>","s"],"chante":["<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/>","s"]};
 let iconSetOn = (function () { try { return localStorage.getItem('iconSetOn') === 'true'; } catch (e) { return false; } })(); // désactivé par défaut : les emoji restent
 const IC_MAP = { '🔍': 'recherche', '🗣': 'commande-vocale', '🎙': 'micro', '📂': 'bibliotheque', '❤': 'aimes', '📹': 'enregistrer', '📄': 'recents', '👤': 'profil', '🔊': 'volume', '📱': 'appareil', '🎵': 'playlists', '📋': 'file-attente', '🪩': 'top-titres', '⚙': 'parametres', '📊': 'statistiques', '📣': 'sons', '🎧': 'mode-dj', '🎭': 'anecdote-dj', '🧩': 'puzzle', '🎯': 'blind-test', '🧠': 'quiz', '📒': 'paroles', '💿': 'drive-musique', '🎆': 'feux-artifice', '🔁': 'inverser', '⬛': 'ecran-vide', '⚡': 'reconnecter', '🔌': 'brancher', '🔴': 'tester', '🔎': 'identifier', '⏏': 'deconnecter', '🛑': 'arreter', '💾': 'sauvegarder', '🔀': 'aleatoire', '⏮': 'precedent', '⏭': 'suivant', '▶': 'lecture', '⏸': 'pause', '🤍': 'aime-non', '💚': 'aime-oui', '🧰': 'boite-outils', '📥': 'telecharger-paroles', '✕': 'fermer', '＋': 'plus', '🎬': 'clip', '📝': 'sous-titres', '🖼': 'pochette-pixel', '🎨': 'pochette-couleur', '🧑‍🎤': 'image-artiste', '🔄': 'defilement', '🌌': 'aurore', '🎤': 'paroles-defilantes', '🎛': 'combo', '✅': 'valide', '🎶': 'chante', '🎼': 'karaoke', '🟢': 'spotify', '🎮': 'gdevelop' };
 const IC_TOOLBOX = { '🎼': 'karaoke', '⏸': 'pause-animations', '▶': 'reprendre-animations', '📖': 'plein-ecran', '👁': 'afficher', '🙈': 'masquer' };
@@ -5782,7 +5864,7 @@ function homeFxDraw(t) {
         for (let k = 0; k < 3; k++) { const a = t * o[3] + k * 2.094 + oi, x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry; notes.push({ x: cx + x0 * Math.cos(tilt) - y0 * Math.sin(tilt), y: cy + x0 * Math.sin(tilt) + y0 * Math.cos(tilt), back: Math.sin(a) < 0, a, oi, rx, ry, tilt }); } });
     const drawNote = n => { const z = (n.back ? 5.5 : 8) + n.oi; c.globalAlpha = n.back ? 0.35 : 0.85;
         for (let q = 1; q <= 5; q++) { const a2 = n.a - q * (orbits[n.oi][3] > 0 ? 0.07 : -0.07), x0 = Math.cos(a2) * n.rx, y0 = Math.sin(a2) * n.ry; c.fillStyle = 'rgba(30,215,96,' + (0.22 - q * 0.04) + ')'; c.beginPath(); c.arc(cx + x0 * Math.cos(n.tilt) - y0 * Math.sin(n.tilt), cy + x0 * Math.sin(n.tilt) + y0 * Math.cos(n.tilt), z * 0.3, 0, 6.283); c.fill(); }
-        c.fillStyle = n.oi % 2 ? '#fff' : '#1ed760'; homeNote(c, n.x, n.y, z); c.globalAlpha = 1; };
+        c.fillStyle = n.oi % 2 ? '#fff' : 'var(--accent-hover, #1ed760)'; homeNote(c, n.x, n.y, z); c.globalAlpha = 1; };
     notes.filter(n => n.back).forEach(drawNote);
     // disque vinyle : sillons + reflets tournants + étiquette
     c.save(); c.translate(cx, cy); c.rotate(ang);
@@ -8262,7 +8344,7 @@ function ensureCreditsModal() {
             <li><strong>Économie d'énergie</strong> — en pause d'animations, les effets ne calculent plus rien (la boucle s'arrête) et ne se redessinent qu'à un nouveau titre ; les effets ne sont dessinés que lorsqu'ils sont visibles à l'écran ; la scénographie s'allège toute seule si le téléphone peine ; pause automatique si la batterie est faible. L'effet d'apparition du nom de l'artiste (Lecture en cours) joue même quand les animations sont en pause.</li>
             <li><strong>Paroles illustrées (scénographie)</strong> — un mot-clé de la ligne chantée (cœur, feu, pluie, larme, étoile, soleil, lune, mer, éclair, neige, couronne, œil) fait apparaître un dessin animé dans la scénographie.</li>
             <li><strong>Effet fond parole</strong> (paramètres, désactivé par défaut) — « Bandeaux de titre » : le titre et l'artiste défilent en grandes lettres creuses sur cinq rangées de sens opposés, une rangée s'illuminant à chaque temps, derrière le message « paroles introuvables » ; tempo simulé.</li>
-            <li><strong>Décor studio</strong> et <strong>Pub enceinte</strong> (paramètres) — deux encadrés image sous les paroles, désactivés par défaut ; la pub fait défiler pub1 à pub6 en .png ou .jpg (les images absentes sont sautées).</li>
+            <li><strong>Mode Noël</strong> (paramètres, désactivé par défaut) — neige douce, guirlande lumineuse en haut de page, bonnet de Père Noël sur la pochette et accent rouge et or à la place du vert. <strong>Décor studio</strong> et <strong>Pub enceinte</strong> (paramètres) — deux encadrés image sous les paroles, désactivés par défaut ; la pub fait défiler pub1 à pub6 en .png, .jpg, .jpeg ou .webp (les images absentes sont sautées).</li>
             <li><strong>Envoi au jeu GDevelop</strong> (paramètres, désactivé par défaut) — envoie titre, pochette, couleur de la pochette et paroles synchronisées à ton relais Google Apps Script ; le jeu les lit où qu'il soit ouvert</li>
             <li><strong>Jeu GDevelop dans un encadré</strong> (paramètres, désactivé par défaut) — affiche le jeu (adresse des paramètres) dans un encadré sous les paroles ; il reçoit les paroles en direct quand l'envoi GDevelop est activé.</li>
             <li><strong>Logo Spotify</strong> (menu ＋ des écrans LED, et réglage « Affichage » de chaque appareil) — affiche le logo Spotify en 16×16 pixels sur l'enceinte Timebox Evo et/ou l'écran Pixoo.</li>
@@ -8386,9 +8468,9 @@ function injectVoiceCommandStyles() {
             animation: voice-command-pulse 1s ease-in-out infinite;
         }
         @keyframes voice-command-pulse {
-            0%   { box-shadow: 0 0 0 0 rgba(29,185,84,0.6); }
-            70%  { box-shadow: 0 0 0 14px rgba(29,185,84,0); }
-            100% { box-shadow: 0 0 0 0 rgba(29,185,84,0); }
+            0%   { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0.6); }
+            70%  { box-shadow: 0 0 0 14px rgba(var(--accent-rgb),0); }
+            100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0); }
         }
     `;
     document.head.appendChild(styleTag);
@@ -8858,7 +8940,7 @@ function renderStatsPanel(history) {
             datasets: [{
                 label: 'Minutes écoutées',
                 data: values,
-                backgroundColor: '#1DB954',
+                backgroundColor: 'var(--spotify-green)',
                 borderRadius: 4
             }]
         },
@@ -9015,7 +9097,7 @@ async function changeVolume(value) {
 function updateVolumeTrack(value) {
     const slider = document.getElementById('volume-slider');
     if (!slider) return;
-    slider.style.background = `linear-gradient(to right, #1DB954 0%, #1DB954 ${value}%, #4d4d4d ${value}%, #4d4d4d 100%)`;
+    slider.style.background = `linear-gradient(to right, var(--spotify-green) 0%, var(--spotify-green) ${value}%, #4d4d4d ${value}%, #4d4d4d 100%)`;
 }
 // 1. Liaison avec l'ID du bouton (comme demandé pour le profil)
 const deviceBtn = document.getElementById('device-toggle-btn');
@@ -9068,9 +9150,9 @@ async function toggleDeviceSelector() {
                 // Style du bouton (adapter le design à ta charte Spotify)
                 deviceButton.style.width = '100%';
                 deviceButton.style.padding = '10px 12px';
-                deviceButton.style.background = device.is_active ? 'rgba(29, 185, 84, 0.2)' : '#282828';
-                deviceButton.style.color = device.is_active ? '#1db954' : '#ffffff';
-                deviceButton.style.border = device.is_active ? '1px solid #1db954' : 'none';
+                deviceButton.style.background = device.is_active ? 'rgba(var(--accent-rgb), 0.2)' : '#282828';
+                deviceButton.style.color = device.is_active ? 'var(--spotify-green)' : '#ffffff';
+                deviceButton.style.border = device.is_active ? '1px solid var(--spotify-green)' : 'none';
                 deviceButton.style.borderRadius = '8px';
                 deviceButton.style.textAlign = 'left';
                 deviceButton.style.fontSize = '0.9rem';
@@ -11207,9 +11289,9 @@ function injectTexteParolesStyles() {
             border-radius: 50%;
         }
         @keyframes tp-pulse {
-            0%   { box-shadow: 0 0 0 0 rgba(29,185,84,0.6); }
-            70%  { box-shadow: 0 0 0 14px rgba(29,185,84,0); }
-            100% { box-shadow: 0 0 0 0 rgba(29,185,84,0); }
+            0%   { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0.6); }
+            70%  { box-shadow: 0 0 0 14px rgba(var(--accent-rgb),0); }
+            100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),0); }
         }
         #tp-text-search-row {
             display: none;
@@ -13600,7 +13682,7 @@ function injectClipStyles() {
         #clip-title-label { display: block; color: #fff; font-size: 0.8rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         #clip-controls { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
         #clip-controls button { background: rgba(255,255,255,0.2); border: none; color: #fff; font-size: 0.72rem; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
-        #clip-cc-btn.on { background: rgba(29,185,84,0.75); }
+        #clip-cc-btn.on { background: rgba(var(--accent-rgb),0.75); }
         #clip-time-label { color: #fff; font-size: 0.72rem; font-variant-numeric: tabular-nums; padding: 0 4px; white-space: nowrap; }
         #clip-offset-label { color: rgba(255,255,255,0.8); font-size: 0.72rem; min-width: 64px; text-align: center; transition: color 0.2s ease; }
         /* Bande cliquable tout en haut de l'encadré : ouvre / referme les contrôles */
