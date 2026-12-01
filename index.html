@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.77";
+        const APP_VERSION = "v12.79";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -131,33 +131,22 @@
             #deco-game iframe { width: min(100%, calc((100dvh - 40px) * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; }
         }
         /* ===== Mode Noël (réglage, désactivé par défaut) : neige douce + guirlande lumineuse ===== */
-        #toolbox-panel button.tb-btn.tb-off { display: none !important; }
+        #tb-live-row { display: flex; align-items: center; gap: 6px; }
+        #tb-live-row #tb-live-arena { flex: 1 1 auto; min-width: 0; }
+        #tb-gd-led { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        #tb-gd-led::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #9a7208; box-shadow: 0 0 5px rgba(154,114,8,.55), inset 0 0 3px rgba(0,0,0,.45); transition: background .2s, box-shadow .2s; }
+        #tb-gd-led.on::before { background: var(--accent-hover, #1ed760); box-shadow: 0 0 9px var(--accent-hover, #1ed760); }
+        body.xmas #tb-gd-led.on::before { background: #2ecc71; box-shadow: 0 0 9px #2ecc71; }
         body.la-open #mini-player-bar, body.la-open #pip-panel, body.la-open #clip-panel, body.la-open #subs-panel, body.la-open #clip-reveal-btn, body.la-open .floating-reveal-btn, body.la-open #app-version-badge, body.la-open #toolbox-fab, body.la-open #xmas-sleigh { display: none !important; }  /* Live Arena : tout l'espace pour le jeu */
         #live-arena-fs { display: none; position: fixed; inset: 0; z-index: 9950; flex-direction: column; background: radial-gradient(ellipse at 50% 0%, #1b1f2e, #07080d 70%); }
         #live-arena-fs.open { display: flex; }
-        #laf-bar { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); background: rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.12); }
-        #laf-title { font-weight: 800; letter-spacing: .04em; font-size: 1rem; color: #fff; }
-        #laf-close { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-        #laf-close:hover { background: rgba(255,80,80,.85); }
-        #laf-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; }
-        #laf-iframe { display: block; border: 0; background: #000; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.6); aspect-ratio: 16 / 9; width: min(100%, calc((100dvh - 86px) * 16 / 9)); max-height: 100%; }
-        #xmas-tree { display: none; position: fixed; left: -3vw; bottom: 14px; height: min(60vh, 520px); aspect-ratio: 400 / 450; pointer-events: none; z-index: 3; opacity: .62; filter: drop-shadow(0 0 28px rgba(255, 190, 90, .18)); }
-        #xmas-tree svg { display: block; width: 100%; height: 100%; overflow: visible; }
-        #xmas-sleigh { display: none; position: fixed; top: 12%; left: -300px; width: 260px; pointer-events: none; z-index: 3; opacity: 0; animation: xmasSleigh 46s linear infinite 6s; }
-        #xmas-sleigh svg { display: block; width: 100%; filter: drop-shadow(0 0 8px rgba(242,193,78,.55)); }
-        @keyframes xmasSleigh { 0% { transform: translate(0, 40px) rotate(4deg); opacity: 0; } 4% { opacity: .95; } 22% { transform: translate(calc(100vw + 600px), -50px) rotate(-3deg); opacity: .95; } 24%, 100% { transform: translate(calc(100vw + 600px), -50px); opacity: 0; } }
-        body.xmas #xmas-tree, body.xmas #xmas-sleigh { display: block; }
-        #xmas-tree .xt-l { animation: xtBlink 2s ease-in-out infinite; filter: drop-shadow(0 0 4px currentColor); }
-        @keyframes xtBlink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-        #xmas-tree .xt-b { transform-box: fill-box; transform-origin: 50% 0; animation: xtSwing 3.4s ease-in-out infinite alternate; }
-        @keyframes xtSwing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-        #xmas-tree .xt-sg { animation: xtGlow 2.8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-        #xmas-tree .xt-star { filter: drop-shadow(0 0 7px #ffd24d); }
-        @keyframes xtGlow { from { opacity: .55; transform: scale(.9); } to { opacity: 1; transform: scale(1.12); } }
-        @media (max-width: 900px) { #xmas-tree { height: 38vh; opacity: .4; left: -8vw; } #xmas-sleigh { width: 170px; } }
-        @media (prefers-reduced-motion: reduce) { #xmas-sleigh { display: none !important; } #xmas-tree .xt-l, #xmas-tree .xt-b, #xmas-tree .xt-sg { animation: none; } #xmas-tree .xt-l { opacity: .9; } }
-        #xmas-lights .bz { position: absolute; width: 1px; height: 26px; background: rgba(242,193,78,.7); transform-origin: 50% 0; animation: xtSwing 3s ease-in-out infinite alternate; }
-        #xmas-lights .bz::after { content: ""; position: absolute; left: -7px; bottom: -13px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--bc) 40%, rgba(0,0,0,.45) 140%); box-shadow: 0 0 10px var(--bc); }
+        #laf-bar { position: absolute; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 2; padding: 0; background: none; border: 0; pointer-events: none; }
+        #laf-title { display: none; }
+        #laf-close { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,10,14,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: #fff; font-size: 1.15rem; line-height: 1; cursor: pointer; opacity: .6; transition: opacity .2s, background .2s; }
+        #laf-close:hover, #laf-close:focus-visible { opacity: 1; background: rgba(220,50,60,.9); }
+        #laf-stage { position: absolute; inset: 0; padding: 0; }
+        #laf-iframe { display: block; width: 100%; height: 100%; border: 0; background: #000; border-radius: 0; box-shadow: none; }
+        #live-arena-fs { background: #000; }
         #xmas-snow { display: none; position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
         #xmas-lights { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 44px; pointer-events: none; z-index: 4; }
         #xmas-glow { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 2; mix-blend-mode: screen;
@@ -5582,7 +5571,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { const o = 
 function gdEmbedSync() { // encadré = simple écran de visionnage du jeu (il ne reçoit rien du site)
     const f = document.getElementById('deco-game'), fr = document.getElementById('deco-game-iframe'), tg = document.getElementById('gdevelop-embed-toggle');
     if (tg && tg.checked !== gdEmbedOn) tg.checked = gdEmbedOn;
-    const lb = document.getElementById('tb-live-arena'); if (lb) lb.classList.toggle('tb-off', gdEmbedOn);  // encadré coupé → bouton Live Arena dans la boîte à outils
     if (gdEmbedOn) { const lo = document.getElementById('live-arena-fs'); if (lo && lo.classList.contains('open')) closeLiveArena(); }
     if (!f || !fr) return;
     f.classList.toggle('on', gdEmbedOn);
@@ -5623,7 +5611,7 @@ function gdWrite(patch) { // relais Google Apps Script (action « live_set ») :
     if (gdWriting) return;
     gdWriting = true; const body = gdPending; gdPending = null;
     fetch(gdLiveUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'live_set', secret: APPS_SCRIPT_SECRET, patch: body }) })
-        .then(gdParse).then(j => { if (!j || !j.success) throw new Error((j && j.error) || 'refusé'); if (j.wanted === false) { gdWanted = false; gdStatus('😴 En veille : aucun jeu ne demande plus les infos.'); } else gdStatus('✅ Envoi au jeu actif.'); })
+        .then(gdParse).then(j => { if (!j || !j.success) throw new Error((j && j.error) || 'refusé'); gdStatus('✅ Envoi au jeu actif.'); })
         .catch(e => { if (Date.now() - gdErrShown > 8000) { gdErrShown = Date.now(); gdDiagnose(e); } })
         .finally(() => { gdWriting = false; if (gdPending) { const n = gdPending; gdPending = null; gdWrite(n); } });
 }
@@ -5670,11 +5658,12 @@ function gdTick() {
 function gdSync() {
     clearInterval(gdTimer); gdTimer = null;
     const tg = document.getElementById('gdevelop-toggle'); if (tg && tg.checked !== gdOn) tg.checked = gdOn;
+    const led = document.getElementById('tb-gd-led'); if (led) { led.classList.toggle('on', gdOn); led.title = gdOn ? 'Vert : les infos sont envoyées à GDevelop (touche pour arrêter)' : 'Jaune : rien n\'est envoyé à GDevelop (touche pour envoyer)'; led.setAttribute('aria-pressed', gdOn ? 'true' : 'false'); }
     const op = document.getElementById('gdevelop-opts'); if (op) op.style.display = gdOn ? 'flex' : 'none';
     const u = document.getElementById('gdevelop-url'); if (u && u.value !== gdUrl) u.value = gdUrl;
     clearInterval(gdWantTimer); gdWantTimer = null;
-    if (gdOn) { gdTimer = setInterval(() => { try { gdTick(); } catch (e) {} }, 250); gdSig = ''; gdTSig = ''; gdTKey = ''; gdWanted = false; gdWantCheck(); gdWantTimer = setInterval(gdWantCheck, GD_IDLE_POLL_MS); }
-    else { gdWanted = false; try { if (gdSentOnce) { gdSentOnce = false; gdWrite({ track: null, lines: null, playing: false }); } } catch (e) {} }
+    if (gdOn) { gdTimer = setInterval(() => { try { gdTick(); } catch (e) {} }, 250); gdSig = ''; gdTSig = ''; gdTKey = ''; gdLastSync = 0; gdWanted = true; gdStatus('✅ LED verte : envoi continu des infos au jeu.'); }
+    else { gdWanted = false; gdStatus('LED jaune : rien n\'est envoyé au jeu.'); try { if (gdSentOnce) { gdSentOnce = false; gdWrite({ track: null, lines: null, playing: false }); } } catch (e) {} }
 }
 function toggleGdevelop(on) { gdOn = !!on; try { localStorage.setItem('gdevelopEnabled', gdOn ? 'true' : 'false'); } catch (e) {} gdSync(); }
 function gdSetUrl(v) { gdUrl = (v || '').trim() || GD_DEFAULT_URL; try { gdEmbedSync(); } catch (e) {} try { localStorage.setItem('gdevelopUrl', gdUrl); } catch (e) {} gdSig = ''; }
@@ -16195,7 +16184,7 @@ function initBouleLedState() {
     <button class="tb-btn" onclick="openLyricsFullscreen()">📖 Paroles en plein écran</button>
     <button class="tb-btn" onclick="openKaraoke()">🎼 Mode Karaoké</button>
     <button class="tb-btn" id="tb-sing-btn" onclick="toggleSing(!singEnabled)">🎶 Chant Synchro ✕</button>
-    <button class="tb-btn tb-off" id="tb-live-arena" onclick="openLiveArena()">🎮 Live Arena</button>
+    <div id="tb-live-row"><button class="tb-btn" id="tb-live-arena" onclick="openLiveArena()">🎮 Live Arena</button><button type="button" id="tb-gd-led" class="gd-led" onclick="toggleGdevelop(!gdOn)" aria-label="Envoi des infos à GDevelop"></button></div>
     <button class="tb-btn" id="tb-anim-btn" onclick="toggleAnimPause(!animPaused)">⏸️ Pause des animations</button>
   </div>
 </div>
