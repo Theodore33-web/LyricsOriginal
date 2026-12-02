@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.79";
+        const APP_VERSION = "v12.80";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -131,10 +131,9 @@
             #deco-game iframe { width: min(100%, calc((100dvh - 40px) * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; }
         }
         /* ===== Mode Noël (réglage, désactivé par défaut) : neige douce + guirlande lumineuse ===== */
-        #tb-live-row { display: flex; align-items: center; gap: 6px; }
-        #tb-live-row #tb-live-arena { flex: 1 1 auto; min-width: 0; }
-        #tb-gd-led { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        #tb-gd-led::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #9a7208; box-shadow: 0 0 5px rgba(154,114,8,.55), inset 0 0 3px rgba(0,0,0,.45); transition: background .2s, box-shadow .2s; }
+        #toolbox-panel button#tb-live-arena { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }
+        #tb-gd-led { flex: none; width: 30px; height: 30px; margin: -8px -6px -8px 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 50%; }
+        #tb-gd-led::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: #d97a06; box-shadow: 0 0 5px rgba(217,122,6,.6), inset 0 0 3px rgba(0,0,0,.4); transition: background .2s, box-shadow .2s; }
         #tb-gd-led.on::before { background: var(--accent-hover, #1ed760); box-shadow: 0 0 9px var(--accent-hover, #1ed760); }
         body.xmas #tb-gd-led.on::before { background: #2ecc71; box-shadow: 0 0 9px #2ecc71; }
         body.la-open #mini-player-bar, body.la-open #pip-panel, body.la-open #clip-panel, body.la-open #subs-panel, body.la-open #clip-reveal-btn, body.la-open .floating-reveal-btn, body.la-open #app-version-badge, body.la-open #toolbox-fab, body.la-open #xmas-sleigh { display: none !important; }  /* Live Arena : tout l'espace pour le jeu */
@@ -5658,12 +5657,12 @@ function gdTick() {
 function gdSync() {
     clearInterval(gdTimer); gdTimer = null;
     const tg = document.getElementById('gdevelop-toggle'); if (tg && tg.checked !== gdOn) tg.checked = gdOn;
-    const led = document.getElementById('tb-gd-led'); if (led) { led.classList.toggle('on', gdOn); led.title = gdOn ? 'Vert : les infos sont envoyées à GDevelop (touche pour arrêter)' : 'Jaune : rien n\'est envoyé à GDevelop (touche pour envoyer)'; led.setAttribute('aria-pressed', gdOn ? 'true' : 'false'); }
+    const led = document.getElementById('tb-gd-led'); if (led) { led.classList.toggle('on', gdOn); led.title = gdOn ? 'Vert : les infos sont envoyées à GDevelop (touche pour arrêter)' : 'Orange : rien n\'est envoyé à GDevelop (touche pour envoyer)'; led.setAttribute('aria-pressed', gdOn ? 'true' : 'false'); }
     const op = document.getElementById('gdevelop-opts'); if (op) op.style.display = gdOn ? 'flex' : 'none';
     const u = document.getElementById('gdevelop-url'); if (u && u.value !== gdUrl) u.value = gdUrl;
     clearInterval(gdWantTimer); gdWantTimer = null;
     if (gdOn) { gdTimer = setInterval(() => { try { gdTick(); } catch (e) {} }, 250); gdSig = ''; gdTSig = ''; gdTKey = ''; gdLastSync = 0; gdWanted = true; gdStatus('✅ LED verte : envoi continu des infos au jeu.'); }
-    else { gdWanted = false; gdStatus('LED jaune : rien n\'est envoyé au jeu.'); try { if (gdSentOnce) { gdSentOnce = false; gdWrite({ track: null, lines: null, playing: false }); } } catch (e) {} }
+    else { gdWanted = false; gdStatus('LED orange : rien n\'est envoyé au jeu.'); try { if (gdSentOnce) { gdSentOnce = false; gdWrite({ track: null, lines: null, playing: false }); } } catch (e) {} }
 }
 function toggleGdevelop(on) { gdOn = !!on; try { localStorage.setItem('gdevelopEnabled', gdOn ? 'true' : 'false'); } catch (e) {} gdSync(); }
 function gdSetUrl(v) { gdUrl = (v || '').trim() || GD_DEFAULT_URL; try { gdEmbedSync(); } catch (e) {} try { localStorage.setItem('gdevelopUrl', gdUrl); } catch (e) {} gdSig = ''; }
@@ -16184,7 +16183,7 @@ function initBouleLedState() {
     <button class="tb-btn" onclick="openLyricsFullscreen()">📖 Paroles en plein écran</button>
     <button class="tb-btn" onclick="openKaraoke()">🎼 Mode Karaoké</button>
     <button class="tb-btn" id="tb-sing-btn" onclick="toggleSing(!singEnabled)">🎶 Chant Synchro ✕</button>
-    <div id="tb-live-row"><button class="tb-btn" id="tb-live-arena" onclick="openLiveArena()">🎮 Live Arena</button><button type="button" id="tb-gd-led" class="gd-led" onclick="toggleGdevelop(!gdOn)" aria-label="Envoi des infos à GDevelop"></button></div>
+    <button class="tb-btn" id="tb-live-arena" onclick="openLiveArena()"><span>🎮 Live Arena</span><span id="tb-gd-led" class="gd-led" role="switch" aria-label="Envoi des infos à GDevelop" onclick="event.stopPropagation(); toggleGdevelop(!gdOn)"></span></button>
     <button class="tb-btn" id="tb-anim-btn" onclick="toggleAnimPause(!animPaused)">⏸️ Pause des animations</button>
   </div>
 </div>
