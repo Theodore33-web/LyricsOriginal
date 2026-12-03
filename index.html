@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.87";
+        const APP_VERSION = "v12.88";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -267,12 +267,12 @@
         body.xmas #xmas-hat.show { display: block; }
         .deco-frame img { display: block; width: 100%; height: auto; }
         /* Encadré Recommandation : même univers que la scénographie (reflets aux couleurs de la pochette) en style épuré */
-        #deco-reco { --rc1: 30, 215, 96; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
+        #deco-reco { --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
         #deco-reco .reco-bg { position: absolute; inset: -30%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 18% 32%, rgba(var(--rc1), .40), transparent 46%), radial-gradient(circle at 82% 72%, rgba(var(--rc2), .34), transparent 50%); filter: blur(26px); animation: recoDrift 18s ease-in-out infinite alternate; transition: opacity .6s; }
         @keyframes recoDrift { from { transform: translate(-3%, -2%) rotate(0deg) scale(1); } to { transform: translate(3%, 2%) rotate(9deg) scale(1.06); } }
         #deco-reco .reco-in { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; position: relative; }
         #deco-reco .reco-cov { width: 108px; height: 108px; border-radius: 16px; object-fit: cover; flex: none; background: rgba(255,255,255,.08); box-shadow: 0 14px 36px rgba(var(--rc1), .42), 0 0 0 1px rgba(255,255,255,.14); animation: recoIn .6s cubic-bezier(.2,.9,.25,1) backwards; }
-        @keyframes recoIn { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+        @keyframes recoIn { from { transform: translateY(12px) scale(.94); } }
         #deco-reco .reco-tx { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 3px; animation: recoIn .6s cubic-bezier(.2,.9,.25,1) .08s backwards; }
         #deco-reco .reco-k { font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.72); font-weight: 700; }
         #deco-reco .reco-t { font-size: 1.28rem; font-weight: 800; line-height: 1.15; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -287,6 +287,7 @@
         #deco-reco .reco-dots { display: inline-flex; gap: 5px; } #deco-reco .reco-dots i { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .4; animation: recoDot 1s ease-in-out infinite; } #deco-reco .reco-dots i:nth-child(2) { animation-delay: .15s; } #deco-reco .reco-dots i:nth-child(3) { animation-delay: .3s; }
         @keyframes recoDot { 50% { transform: translateY(-5px); opacity: 1; } }
         @media (max-width: 520px) { #deco-reco .reco-cov { width: 84px; height: 84px; } #deco-reco .reco-t { font-size: 1.1rem; } }
+        body.anim-paused #deco-reco .reco-cov, body.anim-paused #deco-reco .reco-tx { animation-play-state: running !important; }
         @media (prefers-reduced-motion: reduce) { #deco-reco .reco-bg, #deco-reco .reco-cov, #deco-reco .reco-tx { animation: none; } }
         #deco-pub { width: min(100%, var(--pub-w, 100%)); aspect-ratio: var(--pub-ar, 3 / 1); margin-left: auto; margin-right: auto; }   /* taille fixe = celle de la plus petite image */
         #deco-pub #deco-pub-img { width: 100%; height: 100%; object-fit: contain; }
@@ -5662,12 +5663,17 @@ function recoColors(url, cb) { // deux couleurs dominantes de la pochette suggé
 function recoEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function recoRender(state, msg) {
     const f = document.getElementById('deco-reco'), box = document.getElementById('reco-in'); if (!f || !box) return;
+    if (state !== 'ok') delete box.dataset.rid;
     if (state === 'load') { box.innerHTML = '<div class="reco-msg"><span class="reco-dots"><i></i><i></i><i></i></span>Je cherche une idée pour toi…</div>'; return; }
     if (state === 'msg') { box.innerHTML = '<div class="reco-msg">' + recoEsc(msg) + '<button type="button" class="reco-again" onclick="recoNew()" title="Réessayer" aria-label="Réessayer">↻</button></div>'; return; }
     const r = recoCur; if (!r) return;
+    if (box.dataset.rid === r.id && box.querySelector('.reco-t')) return;
+    box.dataset.rid = r.id;
     box.innerHTML = (r.img ? '<img class="reco-cov" alt="" src="' + recoEsc(r.img) + '">' : '<div class="reco-cov"></div>') + '<div class="reco-tx"><div class="reco-k">✨ Pour toi</div><div class="reco-t">' + recoEsc(r.name) + '</div><div class="reco-a">' + recoEsc(r.artist) + '</div><div class="reco-w">' + recoEsc(r.why) + '</div><div class="reco-btns"><button type="button" class="reco-play" onclick="recoPlay(this)">▶ Écouter</button><button type="button" class="reco-again" onclick="recoNew()" title="Une autre idée" aria-label="Une autre idée">↻</button></div></div>';
-    recoColors(r.img, cl => { const cc = cl || (function () { try { const x = fxColors(); return { c1: x.c1, c2: x.c2 }; } catch (e) { return null; } })(); if (cc) { f.style.setProperty('--rc1', cc.c1.join(',')); f.style.setProperty('--rc2', cc.c2.join(',')); } });
+    recoTint();
 }
+function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (x && x.c1) f.style.setProperty('--rc2', x.c1.map(Math.round).join(',')); } catch (e) {} }
+setInterval(() => { try { if (decoGet('reco') && !document.hidden) recoTint(); } catch (e) {} }, 2500);
 async function recoNew() {
     if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
     recoBusy = true; recoRender('load');
@@ -5680,7 +5686,7 @@ setInterval(() => { try { if (decoGet('reco') && !recoCur && !recoBusy && typeof
 let recoLastTry = 0;
 function recoSync(on) {
     const f = document.getElementById('deco-reco'); if (!f) return; if (!on) return;
-    if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
+    if (recoBusy) return; if (recoCur && document.querySelector('#reco-in .reco-t')) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
     if (!recoCur) { try { const l = JSON.parse(localStorage.getItem(RECO_LAST_KEY) || 'null'); if (l && l.id && Date.now() - (l.at || 0) < 6 * 3600000 && !recoSeenList().includes(l.id)) recoCur = l; } catch (e) {} }
     if (recoCur) recoRender('ok'); else recoNew();
 }
@@ -6068,7 +6074,7 @@ function wrSlides(st, per) {
     S.push({ th: ['#8a3df0', '#f03d8a', '#ffd6f0'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Cette semaine, tu es</div><div class="wr-in" style="--i:1"><div class="wr-emoji">' + pe[0] + '</div></div><div class="wr-h wr-in" style="--i:2">' + wrEsc(pe[1]) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(pe[2]) + '</div></div>' });
     S.push({ th: ['#f03d8a', '#ffb400', '#fff0c2'], inter: 1, conf: 1, h: '<div class="wr-s"><div class="wr-gift wr-in"><u></u><u></u><u></u><span>🎁</span></div><div class="wr-h wr-in" style="--i:1">Ton résumé arrive…</div></div>' });
     // 5) résumé + bouton télécharger
-    S.push({ th: ['#7b3df0', '#18d6b0', '#d6fff4'], last: 1, h: '<div class="wr-s"><div class="wr-recap wr-in" style="--i:0"><div class="rk">Mon Wrapped · ' + wrEsc(sd) + '</div>' + (top ? '<div class="rc">' + wrImg(top.img, 'rcv') + '<div class="rt"><b>' + wrEsc(top.n) + '</b><span>' + wrEsc(top.a) + '</span></div></div>' : '') + '<div class="rcs">' + st.tracks.slice(0, 5).map(t => wrImg(t.img, 'rs')).join('') + '</div><div class="rst"><span><b>' + st.minutes + '</b> min</span><span><b>' + st.plays + '</b> écoutes</span><span>' + pe[0] + ' ' + wrEsc(pe[1]) + '</span></div></div><div class="wr-btns wr-in" style="--i:2"><button type="button" onclick="wrDownload(this)">⬇️ Télécharger l’image</button><button type="button" class="g" onclick="wrClose()">Terminer</button></div></div>' });
+    S.push({ th: ['#7b3df0', '#18d6b0', '#d6fff4'], last: 1, h: '<div class="wr-s"><div class="wr-recap wr-in" style="--i:0"><div class="rk">Mon Wrapped · ' + wrEsc(sd) + '</div>' + (top ? '<div class="rc">' + wrImg(top.img, 'rcv') + '<div class="rt"><b>' + wrEsc(top.n) + '</b><span>' + wrEsc(top.a) + '</span></div></div>' : '') + '<div class="rcs">' + st.tracks.slice(1, 5).map(t => wrImg(t.img, 'rs')).join('') + '</div><div class="rst"><span><b>' + st.minutes + '</b> min</span><span><b>' + st.plays + '</b> écoutes</span><span>' + pe[0] + ' ' + wrEsc(pe[1]) + '</span></div></div><div class="wr-btns wr-in" style="--i:2"><button type="button" onclick="wrDownload(this)">⬇️ Télécharger l’image</button><button type="button" class="g" onclick="wrClose()">Terminer</button></div></div>' });
     return S;
 }
 function wrRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
