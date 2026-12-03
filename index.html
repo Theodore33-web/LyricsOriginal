@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.84";
+        const APP_VERSION = "v12.86";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -184,12 +184,19 @@
         .wr-conf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; } .wr-conf i { position: absolute; top: -12px; width: 8px; height: 14px; opacity: .9; animation: wrFall linear forwards; } @keyframes wrFall { to { transform: translateY(110vh) rotate(720deg); } }
         #wr-stage, #wr-out { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 70px 22px 40px; pointer-events: none; }
         #wr-out .wr-s { width: min(100%, 560px); display: flex; flex-direction: column; align-items: center; gap: 14px; }
-        #wr-out.slide { animation: wrOutS .45s ease-in forwards; } #wr-out.slide.back { animation-name: wrOutSb; }
-        @keyframes wrOutS { to { transform: translateX(-22%); opacity: 0; } } @keyframes wrOutSb { to { transform: translateX(22%); opacity: 0; } }
-        #wr-out.zoom { animation: wrOutZ .45s ease-in forwards; } @keyframes wrOutZ { to { transform: scale(1.4); opacity: 0; filter: blur(10px); } }
-        .wr-s.wr-enter-slide { animation: wrEnS .55s cubic-bezier(.2,.9,.25,1); } .wr-s.wr-enter-slide-b { animation: wrEnSb .55s cubic-bezier(.2,.9,.25,1); }
-        @keyframes wrEnS { from { transform: translateX(24%); opacity: 0; } } @keyframes wrEnSb { from { transform: translateX(-24%); opacity: 0; } }
-        .wr-s.wr-enter-zoom, .wr-s.wr-enter-zoom-b { animation: wrEnZ .6s cubic-bezier(.2,.9,.25,1); } @keyframes wrEnZ { from { transform: scale(.7); opacity: 0; filter: blur(8px); } }
+        #wr-out.slide { animation: wrOutS .42s cubic-bezier(.5,0,.8,.4) forwards; } #wr-out.slide.back { animation-name: wrOutSb; }
+        @keyframes wrOutS { to { transform: translateX(-34%) scale(.92); opacity: 0; } } @keyframes wrOutSb { to { transform: translateX(34%) scale(.92); opacity: 0; } }
+        #wr-out.zoom { animation: wrOutZ .42s ease-in forwards; } @keyframes wrOutZ { to { transform: scale(1.32); opacity: 0; } }
+        .wr-s.wr-enter-slide { animation: wrEnS .5s cubic-bezier(.2,.8,.2,1) both; } .wr-s.wr-enter-slide-b { animation: wrEnSb .5s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes wrEnS { from { transform: translateX(34%) scale(.94); } } @keyframes wrEnSb { from { transform: translateX(-34%) scale(.94); } }
+        .wr-s.wr-enter-zoom, .wr-s.wr-enter-zoom-b { animation: wrEnZ .5s cubic-bezier(.2,.8,.2,1) both; } @keyframes wrEnZ { from { transform: scale(.8); } }
+        .wr-eq { display: flex; align-items: flex-end; gap: 7px; height: 130px; } .wr-eq i { width: 14px; border-radius: 7px; background: linear-gradient(180deg, #fff, var(--wa2, #d6e6ff)); height: 100%; transform-origin: bottom; animation: wrEq .9s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -.17s); box-shadow: 0 0 14px rgba(255,255,255,.4); }
+        @keyframes wrEq { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+        .wr-gift { position: relative; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; } .wr-gift span { font-size: 5.6rem; animation: wrGift 1.1s ease-in-out infinite alternate; z-index: 1; }
+        @keyframes wrGift { from { transform: rotate(-9deg) scale(.95); } to { transform: rotate(9deg) scale(1.12); } }
+        .wr-gift u { position: absolute; inset: 0; border-radius: 50%; border: 3px solid rgba(255,255,255,.7); animation: wrPulse 1.8s ease-out infinite; opacity: 0; } .wr-gift u:nth-child(2) { animation-delay: .6s; } .wr-gift u:nth-child(3) { animation-delay: 1.2s; }
+        @keyframes wrPulse { from { transform: scale(.4); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+        #wr-tapL, #wr-tapR { touch-action: none; }
         .wr-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; } .wr-hero .wr-cover { width: min(46vw, 190px); } .wr-hero .wr-h { font-size: clamp(1.4rem, 5.2vw, 2.1rem); }
         .wr-crown { font-weight: 900; letter-spacing: .12em; color: #ffd24d; text-shadow: 0 0 18px rgba(255,210,77,.6); margin-top: 4px; }
         .wr-recap { width: 100%; padding: 16px; border-radius: 22px; background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(8px); display: flex; flex-direction: column; gap: 12px; align-items: center; }
@@ -259,6 +266,30 @@
         #xmas-hat svg { display: block; width: 100%; height: 100%; overflow: visible; }
         body.xmas #xmas-hat.show { display: block; }
         .deco-frame img { display: block; width: 100%; height: auto; }
+        /* Encadré Recommandation : même univers que la scénographie (reflets aux couleurs de la pochette) en style épuré */
+        #deco-reco { --rc1: 30, 215, 96; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
+        #deco-reco .reco-bg { position: absolute; inset: -30%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 18% 32%, rgba(var(--rc1), .40), transparent 46%), radial-gradient(circle at 82% 72%, rgba(var(--rc2), .34), transparent 50%); filter: blur(26px); animation: recoDrift 18s ease-in-out infinite alternate; transition: opacity .6s; }
+        @keyframes recoDrift { from { transform: translate(-3%, -2%) rotate(0deg) scale(1); } to { transform: translate(3%, 2%) rotate(9deg) scale(1.06); } }
+        #deco-reco .reco-in { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; position: relative; }
+        #deco-reco .reco-cov { width: 108px; height: 108px; border-radius: 16px; object-fit: cover; flex: none; background: rgba(255,255,255,.08); box-shadow: 0 14px 36px rgba(var(--rc1), .42), 0 0 0 1px rgba(255,255,255,.14); animation: recoIn .6s cubic-bezier(.2,.9,.25,1) backwards; }
+        @keyframes recoIn { from { opacity: 0; transform: translateY(12px) scale(.94); } }
+        #deco-reco .reco-tx { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 3px; animation: recoIn .6s cubic-bezier(.2,.9,.25,1) .08s backwards; }
+        #deco-reco .reco-k { font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.72); font-weight: 700; }
+        #deco-reco .reco-t { font-size: 1.28rem; font-weight: 800; line-height: 1.15; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        #deco-reco .reco-a { color: var(--text-grey); font-size: .95rem; }
+        #deco-reco .reco-w { font-size: .76rem; color: rgba(255,255,255,.6); }
+        #deco-reco .reco-btns { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        #deco-reco .reco-play { border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: .92rem; cursor: pointer; background: #fff; color: #111; display: inline-flex; align-items: center; gap: 8px; transition: transform .15s, box-shadow .2s; box-shadow: 0 6px 22px rgba(var(--rc1), .35); }
+        #deco-reco .reco-play:hover { transform: translateY(-1px) scale(1.03); } #deco-reco .reco-play:active { transform: scale(.97); }
+        #deco-reco .reco-again { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-size: 1.05rem; cursor: pointer; transition: background .2s, transform .4s; }
+        #deco-reco .reco-again:hover { background: rgba(255,255,255,.18); transform: rotate(180deg); }
+        #deco-reco .reco-msg { display: flex; align-items: center; gap: 12px; color: var(--text-grey); font-size: .92rem; min-height: 60px; }
+        #deco-reco .reco-dots { display: inline-flex; gap: 5px; } #deco-reco .reco-dots i { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .4; animation: recoDot 1s ease-in-out infinite; } #deco-reco .reco-dots i:nth-child(2) { animation-delay: .15s; } #deco-reco .reco-dots i:nth-child(3) { animation-delay: .3s; }
+        @keyframes recoDot { 50% { transform: translateY(-5px); opacity: 1; } }
+        @media (max-width: 520px) { #deco-reco .reco-cov { width: 84px; height: 84px; } #deco-reco .reco-t { font-size: 1.1rem; } }
+        @media (prefers-reduced-motion: reduce) { #deco-reco .reco-bg, #deco-reco .reco-cov, #deco-reco .reco-tx { animation: none; } }
+        #deco-pub { height: clamp(130px, 22vh, 220px); }   /* taille fixe quelle que soit l'image */
+        #deco-pub #deco-pub-img { width: 100%; height: 100%; object-fit: contain; }
         body.ui-refined .deco-frame { border-radius: var(--ui-radius); border: 1px solid var(--ui-line); box-shadow: 0 18px 50px rgba(0,0,0,0.38); }
         .lyrics-section::-webkit-scrollbar { width: 0px; }
         .lyrics-section.fond-parole-active {
@@ -1043,6 +1074,7 @@
         #toolbox-panel button.tb-btn { padding: 6px 9px !important; font-size: 0.78rem !important; }
         #toolbox-panel #divoom-icons { padding: 0 0 2px; gap: 10px; }
         #toolbox-panel.tb-plus > button.tb-btn, #toolbox-panel.tb-plus #divoom-icons > button { display: none !important; }
+        #toolbox-panel.tb-plus button#tb-live-arena, #toolbox-panel.tb-plus button#tb-wrapped-test { display: none !important; }
         #toolbox-panel.tb-plus #divoom-icons { padding: 0; }
         #toolbox-panel.tb-plus #dv-plus-pop { background: none; border: none; box-shadow: none; padding: 0; margin: 0; min-width: 0; }
         /* Ouverture animée de la boîte à outils : fondu + léger glissement */
@@ -1769,6 +1801,7 @@
         <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"></div>
         <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" scrolling="no" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
         <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" style="opacity: 0; transition: opacity 0.6s ease;"></div>
+        <div class="deco-frame" id="deco-reco"><div class="reco-bg"></div><div class="reco-in" id="reco-in"></div></div>
         </div>
     
         <div class="sidebar">   
@@ -1883,6 +1916,13 @@
     <span style="font-size: 0.85rem; color: var(--text-grey);">Pub enceinte : un encadré image sous les paroles</span>
     <label class="switch">
         <input type="checkbox" id="pub-enceinte-toggle" onchange="toggleDeco('pub', this.checked)">
+        <span class="slider"></span>
+    </label>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <span style="font-size: 0.85rem; color: var(--text-grey);">✨ Recommandation : un encadré qui te propose un titre à découvrir, avec un bouton Écouter</span>
+    <label class="switch">
+        <input type="checkbox" id="reco-toggle" onchange="toggleDeco('reco', this.checked)">
         <span class="slider"></span>
     </label>
 </div>
@@ -3030,6 +3070,7 @@ const clientId = "91d4165085fd4ed3bd281f16667d64bc";
                 const loginSec = document.getElementById('login-section'); if (loginSec) loginSec.style.display = 'none'; // l'accueil « Se connecter » ne doit plus rester une fois connecté (aussi en reconnexion automatique)
                 document.getElementById('dashboard').style.display = 'flex';
                 hideLoadingScreen(loadingStartedAt);
+                try { if (decoGet('reco')) setTimeout(() => { try { recoSync(true); } catch (e) {} }, 1500); } catch (e) {}
                 try { const el0 = loadingStartedAt ? Date.now() - loadingStartedAt : LOADING_SCREEN_MIN_DURATION_MS; setTimeout(() => { try { wrappedAutoCheck(); } catch (e) {} }, Math.max(LOADING_SCREEN_MIN_DURATION_MS - el0, 0) + 2500); } catch (e) {} // Wrapped : 2,5 s après la fin du chargement
 
                 // Le badge de version n'est pertinent que sur l'écran d'accueil : masqué dès que
@@ -5429,7 +5470,7 @@ function cfxFrame(ts) {
 }
 
 // ===== Encadrés image sous les paroles : « Décor studio » et « Pub enceinte » (désactivés par défaut) =====
-const DECO_KEYS = { studio: 'decorStudioEnabled', pub: 'pubEnceinteEnabled' };
+const DECO_KEYS = { studio: 'decorStudioEnabled', pub: 'pubEnceinteEnabled', reco: 'recoEnabled' };
 function decoGet(k) { try { return localStorage.getItem(DECO_KEYS[k]) === 'true'; } catch (e) { return false; } }
 function decoImgFail(img) { // « décor studio » : on essaie les extensions courantes avant d'abandonner
     const exts = ['.png', '.jpg', '.jpeg', '.webp', '.jfif', '.gif']; const n = parseInt(img.dataset.try || '0', 10);
@@ -5566,15 +5607,82 @@ function xmasSync() {
 }
 let xmasRz = 0; window.addEventListener('resize', () => { if (!xmasOn) return; clearTimeout(xmasRz); xmasRz = setTimeout(() => { xmasBuildLights(); xmasResize(); }, 200); });
 document.addEventListener('DOMContentLoaded', xmasSync); window.addEventListener('load', xmasSync);
+// ===================== Recommandation (encadré « pour toi ») =====================
+// Désactivée par défaut. Idée basée sur ce que tu écoutes (journal local + titre en cours), via la recherche Spotify (pas de service dédié).
+const RECO_SEEN_KEY = 'recoSeen', RECO_LAST_KEY = 'recoLast';
+let recoBusy = false, recoCur = null, recoColTimer = 0;
+function recoSeenList() { try { return JSON.parse(localStorage.getItem(RECO_SEEN_KEY) || '[]'); } catch (e) { return []; } }
+function recoMarkSeen(id) { try { const l = recoSeenList().filter(x => x !== id); l.push(id); localStorage.setItem(RECO_SEEN_KEY, JSON.stringify(l.slice(-60))); } catch (e) {} }
+function recoApi(path) { return fetch('https://api.spotify.com/v1' + path, { headers: { 'Authorization': 'Bearer ' + currentToken } }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))); }
+async function recoSearch(q, type, offset) { const base = '/search?q=' + encodeURIComponent(q) + '&type=' + type + '&offset=' + offset; let err; for (const lim of [10, 5, 1]) { try { return await recoApi(base + '&limit=' + lim); } catch (e) { err = e; if (!/HTTP 400/.test(e.message)) throw e; } } throw err; }
+function recoSeeds() {
+    const cnt = {}, now = Date.now(); let cur = ''; try { cur = ((scenoTrack && scenoTrack.artist) || '').split(',')[0].trim(); } catch (e) {}
+    wrLoad().forEach(x => { if (x.a && now - x.t < 45 * 86400000) cnt[x.a] = (cnt[x.a] || 0) + 1; }); if (cur) cnt[cur] = (cnt[cur] || 0) + 3;
+    return Object.keys(cnt).map(n => ({ n: n, w: cnt[n] }));
+}
+function recoWeighted(seeds) { const tot = seeds.reduce((a, b) => a + b.w, 0); let r = Math.random() * tot; for (const x of seeds) { r -= x.w; if (r <= 0) return x.n; } return seeds[0].n; }
+async function recoPick() {
+    let seeds = recoSeeds();
+    if (!seeds.length) { try { const j = await recoApi('/me/player/recently-played?limit=50'); (j.items || []).forEach(it => { try { wrFromRecent(it); } catch (e) {} }); } catch (e) {} seeds = recoSeeds(); }
+    const seen = new Set(recoSeenList().concat(wrLoad().map(x => x.id))), cur = (function () { try { return scenoTrack.id; } catch (e) { return ''; } })();
+    for (let k = 0; k < (seeds.length ? 5 : 2); k++) {
+        const seed = seeds.length ? recoWeighted(seeds) : '', low = seed.toLowerCase(); let tracks = [], why = '';
+        if (seed) {
+            try {
+                const ar = await recoSearch('artist:"' + seed + '"', 'artist', 0), items = (ar.artists && ar.artists.items) || [], a = items.find(x => x.name.toLowerCase() === low) || items[0], genres = (a && a.genres) || [];
+                if (genres.length) { const g = genres[Math.floor(Math.random() * Math.min(3, genres.length))], r = await recoSearch('genre:"' + g + '"', 'track', Math.floor(Math.random() * 40)); tracks = ((r.tracks && r.tracks.items) || []).filter(t => t && !(t.artists || []).some(x => x.name.toLowerCase() === low)); why = 'Dans l’univers de ' + seed + ' · ' + g; }
+            } catch (e) { if (/HTTP 401|HTTP 403|HTTP 429/.test(e.message)) throw e; }
+            if (!tracks.length) { const r = await recoSearch('artist:"' + seed + '"', 'track', Math.floor(Math.random() * 30)); tracks = (r.tracks && r.tracks.items) || []; why = 'Parce que tu écoutes ' + seed; }
+        } else { const r = await recoSearch('genre:"pop"', 'track', Math.floor(Math.random() * 40)); tracks = (r.tracks && r.tracks.items) || []; why = 'Une idée pour toi'; }
+        tracks = tracks.filter(t => t && t.id && t.id !== cur && !seen.has(t.id) && t.is_playable !== false);
+        if (tracks.length) {
+            tracks.sort((a, b) => (b.popularity || 0) - (a.popularity || 0)); const t = tracks[Math.floor(Math.random() * Math.min(4, tracks.length))], im = t.album && t.album.images && (t.album.images[1] || t.album.images[0]);
+            return { id: t.id, uri: t.uri, name: t.name, artist: (t.artists || []).map(x => x.name).join(', '), img: im ? im.url : '', why: why, at: Date.now() };
+        }
+    }
+    return null;
+}
+function recoColors(url, cb) { // deux couleurs dominantes de la pochette suggérée
+    if (!url) return cb(null); const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data, px = [];
+        for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = mx ? (mx - mn) / mx : 0; px.push({ c: [r, gg, b], sat: sat * (0.4 + mx / 425) }); }
+        px.sort((a, b) => b.sat - a.sat); const top = px.slice(0, 60), a1 = top.slice(0, 30).reduce((s, p) => s.map((v, i) => v + p.c[i] / 30), [0, 0, 0]).map(Math.round);
+        const far = top.filter(p => Math.abs(p.c[0] - a1[0]) + Math.abs(p.c[1] - a1[1]) + Math.abs(p.c[2] - a1[2]) > 150), a2 = far.length ? far.slice(0, 20).reduce((s, p) => s.map((v, i) => v + p.c[i] / Math.min(20, far.length)), [0, 0, 0]).map(Math.round) : [a1[2], a1[0], a1[1]]; cb({ c1: a1, c2: a2 }); } catch (e) { cb(null); } };
+    im.onerror = () => cb(null); im.src = url;
+}
+function recoEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function recoRender(state, msg) {
+    const f = document.getElementById('deco-reco'), box = document.getElementById('reco-in'); if (!f || !box) return;
+    if (state === 'load') { box.innerHTML = '<div class="reco-msg"><span class="reco-dots"><i></i><i></i><i></i></span>Je cherche une idée pour toi…</div>'; return; }
+    if (state === 'msg') { box.innerHTML = '<div class="reco-msg">' + recoEsc(msg) + '<button type="button" class="reco-again" onclick="recoNew()" title="Réessayer" aria-label="Réessayer">↻</button></div>'; return; }
+    const r = recoCur; if (!r) return;
+    box.innerHTML = (r.img ? '<img class="reco-cov" alt="" src="' + recoEsc(r.img) + '">' : '<div class="reco-cov"></div>') + '<div class="reco-tx"><div class="reco-k">✨ Pour toi</div><div class="reco-t">' + recoEsc(r.name) + '</div><div class="reco-a">' + recoEsc(r.artist) + '</div><div class="reco-w">' + recoEsc(r.why) + '</div><div class="reco-btns"><button type="button" class="reco-play" onclick="recoPlay(this)">▶ Écouter</button><button type="button" class="reco-again" onclick="recoNew()" title="Une autre idée" aria-label="Une autre idée">↻</button></div></div>';
+    recoColors(r.img, cl => { const cc = cl || (function () { try { const x = fxColors(); return { c1: x.c1, c2: x.c2 }; } catch (e) { return null; } })(); if (cc) { f.style.setProperty('--rc1', cc.c1.join(',')); f.style.setProperty('--rc2', cc.c2.join(',')); } });
+}
+async function recoNew() {
+    if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
+    recoBusy = true; recoRender('load');
+    try { const r = await recoPick(); if (r) { recoCur = r; try { localStorage.setItem(RECO_LAST_KEY, JSON.stringify(r)); } catch (e) {} recoRender('ok'); } else recoRender('msg', 'Pas encore d’idée : écoute quelques titres et réessaie.'); }
+    catch (e) { recoRender('msg', /HTTP 401|HTTP 403/.test(e.message) ? 'Session Spotify expirée : reconnecte-toi.' : 'Impossible de récupérer une idée pour le moment.'); }
+    recoBusy = false;
+}
+function recoPlay(btn) { if (!recoCur) return; recoMarkSeen(recoCur.id); try { playTrack(recoCur.uri); } catch (e) {} if (btn) { const o = btn.innerHTML; btn.innerHTML = '✓ Lancé'; setTimeout(() => { btn.innerHTML = o; }, 1800); } setTimeout(() => { if (decoGet('reco')) recoNew(); }, 9000); }
+function recoSync(on) {
+    const f = document.getElementById('deco-reco'); if (!f) return; if (!on) return;
+    if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
+    if (!recoCur) { try { const l = JSON.parse(localStorage.getItem(RECO_LAST_KEY) || 'null'); if (l && l.id && Date.now() - (l.at || 0) < 6 * 3600000 && !recoSeenList().includes(l.id)) recoCur = l; } catch (e) {} }
+    if (recoCur) recoRender('ok'); else recoNew();
+}
 function toggleDeco(k, on) {
     try { localStorage.setItem(DECO_KEYS[k], on ? 'true' : 'false'); } catch (e) {}
     decoSync();
 }
 function decoSync() {
-    [['studio', 'deco-studio', 'decor-studio-toggle'], ['pub', 'deco-pub', 'pub-enceinte-toggle']].forEach(([k, id, tg]) => {
+    [['studio', 'deco-studio', 'decor-studio-toggle'], ['pub', 'deco-pub', 'pub-enceinte-toggle'], ['reco', 'deco-reco', 'reco-toggle']].forEach(([k, id, tg]) => {
         const on = decoGet(k), f = document.getElementById(id), t = document.getElementById(tg);
         if (t && t.checked !== on) t.checked = on;
         if (k === 'pub') { if (f) f.classList.toggle('on', on); pubSync(on); return; }
+        if (k === 'reco') { if (f) f.classList.toggle('on', on); try { recoSync(on); } catch (e) {} return; }
         if (f) { f.classList.toggle('on', on); if (on) { const im = f.querySelector('img'); if (im && !im.getAttribute('src')) decoImgFail(im); else if (im && im.dataset.fail) { im.dataset.fail = ''; } } }
     });
 }
@@ -5935,17 +6043,19 @@ function wrFirstKinds(st) { const k = []; if (st.artists[0]) k.push('artist'); i
 function wrSlides(st, per) {
     const S = [], top = st.tracks[0], pe = wrPersona(st), kinds = wrFirstKinds(st), first = kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : '';
     const sd = wrFmtDate(per.s) + ' – ' + wrFmtDate(new Date(per.e.getTime() - 3600000));
-    S.push({ th: ['#7b3df0', '#ff4f9a', '#ffd6ec'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Ta semaine en musique</div><div class="wr-big wr-in" style="--i:1">Wrapped</div><div class="wr-sub wr-in" style="--i:2">du ' + wrEsc(sd) + '</div><div class="wr-sub wr-in" style="--i:3">Prêt(e) pour ton bilan ? ✨</div></div>' });
+    S.push({ th: ['#7b3df0', '#ff4f9a', '#ffd6ec'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Ta semaine en musique</div><div class="wr-big wr-in" style="--i:1">Wrapped</div><div class="wr-sub wr-in" style="--i:2">du ' + wrEsc(sd) + '</div><div class="wr-sub wr-in" style="--i:3">Prêt pour ton bilan ? ✨</div></div>' });
     // 1) première carte : tirée au hasard parmi artiste n°1 / album le plus écouté / Chant Synchro (si données)
     if (first === 'artist') { const a = st.artists[0]; S.push({ th: ['#ff7a18', '#ff3d54', '#ffe1c2'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton artiste n°1 de la semaine</div>' + wrImg(a.img, 'wr-cover wr-in" style="--i:1;border-radius:50%') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(a.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + a.c + ' écoutes cette semaine</div>' + (st.artists[1] ? '<div class="wr-sub wr-in" style="--i:4;font-size:.9rem">puis ' + st.artists.slice(1, 3).map(x => wrEsc(x.n)).join(' et ') + '</div>' : '') + '</div>' }); }
     else if (first === 'album') { const b = st.albums[0]; S.push({ th: ['#12b44f', '#0e6f6a', '#d4ffe3'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton album de la semaine</div>' + wrImg(b.img, 'wr-cover wr-in" style="--i:1') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(b.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(b.a) + ' · ' + b.c + ' écoutes</div></div>' }); }
     else if (first === 'sing') { const pct = Math.round(100 * st.sing.s / st.sing.n), C = 2 * Math.PI * 70; S.push({ th: ['#f0b400', '#f06a00', '#fff1c2'], h: '<div class="wr-s"><div class="wr-k wr-in">Chant Synchro</div><div class="wr-ring wr-in" style="--i:1"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="12"/><circle cx="80" cy="80" r="70" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" style="transition:stroke-dashoffset 1.6s .4s ease" data-off="' + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><div class="v">' + pct + '%</div></div><div class="wr-h wr-in" style="--i:2">' + st.sing.s + ' lignes chantées</div><div class="wr-sub wr-in" style="--i:3">sur ' + st.sing.n + ' lignes de paroles</div></div>' }); }
+    S.push({ th: ['#1b8cf0', '#a23df0', '#d6e6ff'], inter: 1, h: '<div class="wr-s"><div class="wr-eq wr-in">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => '<i style="--k:' + i + '"></i>').join('') + '</div><div class="wr-h wr-in" style="--i:1">Place à tes titres préférés…</div></div>' });
     // 2) top 5 des titres, le n°1 en grand
     if (top) S.push({ th: ['#c13cf0', '#5a3df0', '#f0d6ff'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton top 5 de la semaine</div><div class="wr-hero wr-in" style="--i:1">' + wrImg(top.img, 'wr-cover') + '<div class="wr-crown">👑 N°1</div><div class="wr-h">' + wrEsc(top.n) + '</div><div class="wr-sub">' + wrEsc(top.a) + ' · écouté <b>' + top.c + ' fois</b></div></div><div class="wr-list">' + st.tracks.slice(1, 5).map((t, i) => '<div class="wr-row wr-in" style="--i:' + (i + 2) + '"><span class="rk">' + (i + 2) + '</span>' + wrImg(t.img, 'ph') + '<div class="tx"><div class="t1">' + wrEsc(t.n) + '</div><div class="t2">' + wrEsc(t.a) + '</div></div><span class="ct">×' + t.c + '</span></div>').join('') + '</div></div>' });
     // 3) temps d'écoute
     S.push({ th: ['#1b8cf0', '#18d6b0', '#d6fff4'], h: '<div class="wr-s"><div class="wr-k wr-in">Temps d’écoute de la semaine</div><div class="wr-big wr-in" style="--i:1"><span class="wr-count" data-to="' + st.minutes + '">0</span></div><div class="wr-h wr-in" style="--i:2">minutes de musique</div><div class="wr-sub wr-in" style="--i:3">soit <b>' + wrHm(st.minutes) + '</b> · ' + st.plays + ' écoutes · ' + st.uniq + ' titres différents</div></div>' });
     // 4) personnalité
     S.push({ th: ['#8a3df0', '#f03d8a', '#ffd6f0'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Cette semaine, tu es</div><div class="wr-in" style="--i:1"><div class="wr-emoji">' + pe[0] + '</div></div><div class="wr-h wr-in" style="--i:2">' + wrEsc(pe[1]) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(pe[2]) + '</div></div>' });
+    S.push({ th: ['#f03d8a', '#ffb400', '#fff0c2'], inter: 1, conf: 1, h: '<div class="wr-s"><div class="wr-gift wr-in"><u></u><u></u><u></u><span>🎁</span></div><div class="wr-h wr-in" style="--i:1">Ton résumé arrive…</div></div>' });
     // 5) résumé + bouton télécharger
     S.push({ th: ['#7b3df0', '#18d6b0', '#d6fff4'], last: 1, h: '<div class="wr-s"><div class="wr-recap wr-in" style="--i:0"><div class="rk">Mon Wrapped · ' + wrEsc(sd) + '</div>' + (top ? '<div class="rc">' + wrImg(top.img, 'rcv') + '<div class="rt"><b>' + wrEsc(top.n) + '</b><span>' + wrEsc(top.a) + '</span></div></div>' : '') + '<div class="rcs">' + st.tracks.slice(0, 5).map(t => wrImg(t.img, 'rs')).join('') + '</div><div class="rst"><span><b>' + st.minutes + '</b> min</span><span><b>' + st.plays + '</b> écoutes</span><span>' + pe[0] + ' ' + wrEsc(pe[1]) + '</span></div></div><div class="wr-btns wr-in" style="--i:2"><button type="button" onclick="wrDownload(this)">⬇️ Télécharger l’image</button><button type="button" class="g" onclick="wrClose()">Terminer</button></div></div>' });
     return S;
@@ -5997,15 +6107,16 @@ function wrConfetti() {
 }
 function wrGo(i, dir) {
     const o = document.getElementById('wrapped-fs'), S = wrState.slides; if (!o || !S.length) return;
-    if (i < 0) i = 0; if (i >= S.length) { wrClose(); return; }
-    dir = dir || (i < wrState.i ? -1 : 1); clearTimeout(wrState.t); const first = !wrState.shown; wrState.shown = true; wrState.i = i; const sl = S[i], dur = sl.last ? 0 : 5500;
+    dir = dir || (i < wrState.i ? -1 : 1);
+    if (i >= 0 && i < S.length && S[i].inter && dir < 0) i--; // en revenant en arrière, on saute les cartes d'animation
+    if (i < 0) i = 0; if (i >= S.length) { wrClose(); return; } clearTimeout(wrState.t); const first = !wrState.shown; wrState.shown = true; wrState.i = i; const sl = S[i], dur = sl.last ? 0 : (sl.inter ? 2400 : 5500);
     o.style.setProperty('--wa', sl.th[0]); o.style.setProperty('--wb', sl.th[1]); o.style.setProperty('--wa2', sl.th[2]);
     const st = document.getElementById('wr-stage'), kind = (wrState.n = (wrState.n || 0) + 1) % 2 ? 'slide' : 'zoom'; // 2 animations de transition, en alternance
     const oldOut = document.getElementById('wr-out'); if (oldOut) oldOut.remove();
     const prev = st.firstElementChild;
     if (prev && !first) { const out = document.createElement('div'); out.id = 'wr-out'; out.className = kind + (dir < 0 ? ' back' : ''); out.appendChild(prev); o.appendChild(out); setTimeout(() => { try { out.remove(); } catch (e) {} }, 520); }
     st.innerHTML = sl.h; const nw = st.firstElementChild; if (nw && !first) nw.classList.add('wr-enter-' + kind + (dir < 0 ? '-b' : ''));
-    const bar = document.getElementById('wr-bar'); bar.innerHTML = S.map((x, k) => '<i class="' + (k < i ? 'done' : (k === i ? 'cur' : '')) + '" style="--d:' + (dur / 1000) + 's"><b></b></i>').join('');
+    const bar = document.getElementById('wr-bar'); bar.innerHTML = S.map((x, k) => '<i class="' + (k < i ? 'done' : (k === i ? 'cur' : '')) + '" style="--d:' + ((x.inter ? 2400 : 5500) / 1000) + 's' + (x.inter ? ';flex:.35' : '') + '"><b></b></i>').join('');
     if (sl.last) { const b = bar.querySelector('i.cur b'); if (b) { b.style.width = '100%'; b.style.animation = 'none'; } if (!wrState.test && wrState.per) { try { localStorage.setItem(WR_SEEN_KEY, wrState.per.id); } catch (e) {} } }
     st.querySelectorAll('.wr-count').forEach(el => { const to = +el.dataset.to || 0, t0 = performance.now(); (function tick(n) { const k = Math.min(1, (n - t0) / 1500), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1 && el.isConnected) requestAnimationFrame(tick); })(t0); });
     st.querySelectorAll('circle[data-off]').forEach(el => requestAnimationFrame(() => requestAnimationFrame(() => { el.style.strokeDashoffset = el.dataset.off; })));
@@ -6024,7 +6135,7 @@ function wrOpen(test) {
     if (test) { const now = new Date(); per = { s: new Date(now.getTime() - 7 * 86400000), e: now, id: 'test' }; st = wrDemo(); } else st = wrStats(per.s, per.e);
     wrState = { slides: wrSlides(st, per), i: 0, t: 0, st: st, per: per, test: !!test, left: 0, started: 0, hold: false, shown: false, n: 0 };
     const oo = document.getElementById('wr-out'); if (oo) oo.remove(); const stg = document.getElementById('wr-stage'); if (stg) stg.innerHTML = '';
-    o.classList.add('open'); document.body.classList.add('wr-open');
+    wrBind(); o.classList.add('open'); document.body.classList.add('wr-open');
     const old = o.querySelector('.wr-test'); if (old) old.remove();
     if (test) { const tg = document.createElement('div'); tg.className = 'wr-test'; tg.textContent = '🧪 Test — faux titres et fausses pochettes (la carte après l’intro change à chaque ouverture)'; o.appendChild(tg); }
     wrGo(0, 1);
@@ -6036,14 +6147,19 @@ async function wrappedAutoCheck() {
     const st = wrStats(per.s, per.e); if (st.plays < 3) return; // rien à montrer : on réessaiera à la prochaine connexion
     wrOpen(false);
 }
-(function () {
-    const L = document.getElementById('wr-tapL'), R = document.getElementById('wr-tapR'); if (!L || !R) return;
-    let downAt = 0;
-    [L, R].forEach(el => { el.addEventListener('pointerdown', () => { downAt = Date.now(); wrHold(true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => wrHold(false))); });
-    L.addEventListener('click', () => { if (Date.now() - downAt < 350) wrGo(wrState.i - 1, -1); });
-    R.addEventListener('click', () => { if (Date.now() - downAt < 350) wrGo(wrState.i + 1, 1); });
+function wrBind() { // les zones d'appui sont en fin de page : on les relie à la 1re ouverture
+    if (wrBind.done) return; const L = document.getElementById('wr-tapL'), R = document.getElementById('wr-tapR'); if (!L || !R) return; wrBind.done = true;
+    let d = null;
+    [[L, -1], [R, 1]].forEach(z => { const el = z[0], def = z[1];
+        el.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, t: Date.now() }; wrHold(true); });
+        el.addEventListener('pointerup', e => { wrHold(false); if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y, dt = Date.now() - d.t; d = null;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { wrGo(wrState.i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); return; } // glissement
+            if (Math.abs(dx) < 28 && Math.abs(dy) < 28 && dt < 450) wrGo(wrState.i + def, def); }); // simple appui
+        el.addEventListener('pointercancel', () => { d = null; wrHold(false); });
+    });
     document.addEventListener('keydown', e => { const o = document.getElementById('wrapped-fs'); if (!o || !o.classList.contains('open')) return; if (e.key === 'Escape') wrClose(); else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); wrGo(wrState.i + 1, 1); } else if (e.key === 'ArrowLeft') wrGo(wrState.i - 1, -1); });
-})();
+}
+
 function kfsPrevMarks(srcEl) { // ligne précédente du Karaoké : on recopie les mots jaunes (Chant Synchro) de la ligne d'origine
     const kp = document.getElementById('kl-prev'); if (!kp) return;
     const ws = srcEl ? Array.from(srcEl.querySelectorAll('.sw')) : [];
