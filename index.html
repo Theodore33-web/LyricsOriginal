@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.90";
+        const APP_VERSION = "v12.91";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5673,7 +5673,14 @@ function recoRender(state, msg) {
     box.innerHTML = (r.img ? '<img class="reco-cov" alt="" src="' + recoEsc(r.img) + '">' : '<div class="reco-cov"></div>') + '<div class="reco-tx"><div class="reco-k"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path fill="currentColor" d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg> Pour toi</div><div class="reco-t">' + recoEsc(r.name) + '</div><div class="reco-a">' + recoEsc(r.artist) + '</div><div class="reco-w">' + recoEsc(r.why) + '</div><div class="reco-btns"><button type="button" class="reco-play" onclick="recoPlay(this)"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg> Écouter</button><button type="button" class="reco-again" onclick="recoNew()" title="Une autre idée" aria-label="Une autre idée"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>';
     recoTint();
 }
-function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (!x || !x.c1) return; const c = x.c1.map(Math.round); f.style.setProperty('--rc2', c.join(',')); f.style.setProperty('--pb', c.join(',')); } catch (e) {} }
+function recoShift(c) { // teinte voisine de la pochette (décalée, plus claire) pour distinguer le bouton du fond
+    const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l0 = (mx + mn) / 2; let h = 0, sat = 0;
+    if (mx !== mn) { const d = mx - mn; sat = l0 > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+    h = (h + 42) % 360; sat = Math.min(1, Math.max(sat, .55) + .1); const l = Math.min(.72, Math.max(l0, .5) + .08);
+    const q = l < .5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q, f = t => { t = (t + 360) % 360; return t < 60 ? p + (q - p) * t / 60 : t < 180 ? q : t < 240 ? p + (q - p) * (240 - t) / 60 : p; };
+    return [f(h + 120), f(h), f(h - 120)].map(v => Math.round(v * 255));
+}
+function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (!x || !x.c1) return; const c = x.c1.map(Math.round); f.style.setProperty('--rc2', c.join(',')); f.style.setProperty('--pb', recoShift(c).join(',')); } catch (e) {} }
 setInterval(() => { try { if (decoGet('reco') && !document.hidden) recoTint(); } catch (e) {} }, 2500);
 async function recoNew() {
     if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
