@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.88";
+        const APP_VERSION = "v12.89";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -267,7 +267,7 @@
         body.xmas #xmas-hat.show { display: block; }
         .deco-frame img { display: block; width: 100%; height: auto; }
         /* Encadré Recommandation : même univers que la scénographie (reflets aux couleurs de la pochette) en style épuré */
-        #deco-reco { --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
+        #deco-reco { --pb: 255,255,255; --pt: #111; --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
         #deco-reco .reco-bg { position: absolute; inset: -30%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 18% 32%, rgba(var(--rc1), .40), transparent 46%), radial-gradient(circle at 82% 72%, rgba(var(--rc2), .34), transparent 50%); filter: blur(26px); animation: recoDrift 18s ease-in-out infinite alternate; transition: opacity .6s; }
         @keyframes recoDrift { from { transform: translate(-3%, -2%) rotate(0deg) scale(1); } to { transform: translate(3%, 2%) rotate(9deg) scale(1.06); } }
         #deco-reco .reco-in { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; position: relative; }
@@ -279,7 +279,8 @@
         #deco-reco .reco-a { color: var(--text-grey); font-size: .95rem; }
         #deco-reco .reco-w { font-size: .76rem; color: rgba(255,255,255,.6); }
         #deco-reco .reco-btns { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-        #deco-reco .reco-play { border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: .92rem; cursor: pointer; background: #fff; color: #111; display: inline-flex; align-items: center; gap: 8px; transition: transform .15s, box-shadow .2s; box-shadow: 0 6px 22px rgba(var(--rc1), .35); }
+        #deco-reco .reco-ic { width: 1em; height: 1em; flex: none; } #deco-reco .reco-k { display: flex; align-items: center; gap: 6px; } #deco-reco .reco-k .reco-ic { color: rgb(var(--rc1)); width: 1.15em; height: 1.15em; filter: drop-shadow(0 0 6px rgba(var(--rc1), .7)); } #deco-reco .reco-again { display: inline-flex; align-items: center; justify-content: center; } #deco-reco .reco-again .reco-ic { width: 18px; height: 18px; }
+        #deco-reco .reco-play { transition: background .6s, color .6s, transform .15s, box-shadow .2s; background: rgb(var(--pb)) !important; color: var(--pt) !important; } #deco-reco .reco-play { border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: .92rem; cursor: pointer; background: #fff; color: #111; display: inline-flex; align-items: center; gap: 8px; transition: transform .15s, box-shadow .2s; box-shadow: 0 6px 22px rgba(var(--rc1), .35); }
         #deco-reco .reco-play:hover { transform: translateY(-1px) scale(1.03); } #deco-reco .reco-play:active { transform: scale(.97); }
         #deco-reco .reco-again { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-size: 1.05rem; cursor: pointer; transition: background .2s, transform .4s; }
         #deco-reco .reco-again:hover { background: rgba(255,255,255,.18); transform: rotate(180deg); }
@@ -290,7 +291,7 @@
         body.anim-paused #deco-reco .reco-cov, body.anim-paused #deco-reco .reco-tx { animation-play-state: running !important; }
         @media (prefers-reduced-motion: reduce) { #deco-reco .reco-bg, #deco-reco .reco-cov, #deco-reco .reco-tx { animation: none; } }
         #deco-pub { width: min(100%, var(--pub-w, 100%)); aspect-ratio: var(--pub-ar, 3 / 1); margin-left: auto; margin-right: auto; }   /* taille fixe = celle de la plus petite image */
-        #deco-pub #deco-pub-img { width: 100%; height: 100%; object-fit: contain; }
+        #deco-pub #deco-pub-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
         body.ui-refined .deco-frame { border-radius: var(--ui-radius); border: 1px solid var(--ui-line); box-shadow: 0 18px 50px rgba(0,0,0,0.38); }
         .lyrics-section::-webkit-scrollbar { width: 0px; }
         .lyrics-section.fond-parole-active {
@@ -5665,14 +5666,14 @@ function recoRender(state, msg) {
     const f = document.getElementById('deco-reco'), box = document.getElementById('reco-in'); if (!f || !box) return;
     if (state !== 'ok') delete box.dataset.rid;
     if (state === 'load') { box.innerHTML = '<div class="reco-msg"><span class="reco-dots"><i></i><i></i><i></i></span>Je cherche une idée pour toi…</div>'; return; }
-    if (state === 'msg') { box.innerHTML = '<div class="reco-msg">' + recoEsc(msg) + '<button type="button" class="reco-again" onclick="recoNew()" title="Réessayer" aria-label="Réessayer">↻</button></div>'; return; }
+    if (state === 'msg') { box.innerHTML = '<div class="reco-msg">' + recoEsc(msg) + '<button type="button" class="reco-again" onclick="recoNew()" title="Réessayer" aria-label="Réessayer"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>'; return; }
     const r = recoCur; if (!r) return;
     if (box.dataset.rid === r.id && box.querySelector('.reco-t')) return;
     box.dataset.rid = r.id;
-    box.innerHTML = (r.img ? '<img class="reco-cov" alt="" src="' + recoEsc(r.img) + '">' : '<div class="reco-cov"></div>') + '<div class="reco-tx"><div class="reco-k">✨ Pour toi</div><div class="reco-t">' + recoEsc(r.name) + '</div><div class="reco-a">' + recoEsc(r.artist) + '</div><div class="reco-w">' + recoEsc(r.why) + '</div><div class="reco-btns"><button type="button" class="reco-play" onclick="recoPlay(this)">▶ Écouter</button><button type="button" class="reco-again" onclick="recoNew()" title="Une autre idée" aria-label="Une autre idée">↻</button></div></div>';
+    box.innerHTML = (r.img ? '<img class="reco-cov" alt="" src="' + recoEsc(r.img) + '">' : '<div class="reco-cov"></div>') + '<div class="reco-tx"><div class="reco-k"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path fill="currentColor" d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg> Pour toi</div><div class="reco-t">' + recoEsc(r.name) + '</div><div class="reco-a">' + recoEsc(r.artist) + '</div><div class="reco-w">' + recoEsc(r.why) + '</div><div class="reco-btns"><button type="button" class="reco-play" onclick="recoPlay(this)"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg> Écouter</button><button type="button" class="reco-again" onclick="recoNew()" title="Une autre idée" aria-label="Une autre idée"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>';
     recoTint();
 }
-function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (x && x.c1) f.style.setProperty('--rc2', x.c1.map(Math.round).join(',')); } catch (e) {} }
+function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (!x || !x.c1) return; const c = x.c1.map(Math.round); f.style.setProperty('--rc2', c.join(',')); f.style.setProperty('--pb', c.join(',')); const L = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]); f.style.setProperty('--pt', L > 150 ? '#111' : '#fff'); } catch (e) {} }
 setInterval(() => { try { if (decoGet('reco') && !document.hidden) recoTint(); } catch (e) {} }, 2500);
 async function recoNew() {
     if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
