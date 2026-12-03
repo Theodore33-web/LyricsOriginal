@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.82";
+        const APP_VERSION = "v12.83";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -181,6 +181,22 @@
         .wr-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
         .wr-btns button { border: 0; border-radius: 999px; padding: 11px 22px; font-weight: 800; font-size: .95rem; cursor: pointer; background: #fff; color: #111; } .wr-btns button.g { background: rgba(255,255,255,.18); color: #fff; }
         .wr-conf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; } .wr-conf i { position: absolute; top: -12px; width: 8px; height: 14px; opacity: .9; animation: wrFall linear forwards; } @keyframes wrFall { to { transform: translateY(110vh) rotate(720deg); } }
+        #wr-stage, #wr-out { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 70px 22px 40px; pointer-events: none; }
+        #wr-out .wr-s { width: min(100%, 560px); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        #wr-out.slide { animation: wrOutS .45s ease-in forwards; } #wr-out.slide.back { animation-name: wrOutSb; }
+        @keyframes wrOutS { to { transform: translateX(-22%); opacity: 0; } } @keyframes wrOutSb { to { transform: translateX(22%); opacity: 0; } }
+        #wr-out.zoom { animation: wrOutZ .45s ease-in forwards; } @keyframes wrOutZ { to { transform: scale(1.4); opacity: 0; filter: blur(10px); } }
+        .wr-s.wr-enter-slide { animation: wrEnS .55s cubic-bezier(.2,.9,.25,1); } .wr-s.wr-enter-slide-b { animation: wrEnSb .55s cubic-bezier(.2,.9,.25,1); }
+        @keyframes wrEnS { from { transform: translateX(24%); opacity: 0; } } @keyframes wrEnSb { from { transform: translateX(-24%); opacity: 0; } }
+        .wr-s.wr-enter-zoom, .wr-s.wr-enter-zoom-b { animation: wrEnZ .6s cubic-bezier(.2,.9,.25,1); } @keyframes wrEnZ { from { transform: scale(.7); opacity: 0; filter: blur(8px); } }
+        .wr-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; } .wr-hero .wr-cover { width: min(46vw, 190px); } .wr-hero .wr-h { font-size: clamp(1.4rem, 5.2vw, 2.1rem); }
+        .wr-crown { font-weight: 900; letter-spacing: .12em; color: #ffd24d; text-shadow: 0 0 18px rgba(255,210,77,.6); margin-top: 4px; }
+        .wr-recap { width: 100%; padding: 16px; border-radius: 22px; background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06)); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(8px); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+        .wr-recap .rk { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; font-weight: 800; }
+        .wr-recap .rc { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; } .wr-recap .rcv { width: 92px; height: 92px; border-radius: 12px; object-fit: cover; flex: none; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+        .wr-recap .rt { display: flex; flex-direction: column; min-width: 0; } .wr-recap .rt b { font-size: 1.15rem; } .wr-recap .rt span { opacity: .8; font-size: .85rem; }
+        .wr-recap .rcs { display: flex; gap: 6px; } .wr-recap .rs { width: 52px; height: 52px; border-radius: 9px; object-fit: cover; background: rgba(255,255,255,.15); display: flex; align-items: center; justify-content: center; }
+        .wr-recap .rst { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: .85rem; opacity: .95; } .wr-recap .rst b { font-size: 1.1rem; }
         .wr-test { position: absolute; z-index: 6; left: 14px; bottom: 12px; font-size: .7rem; opacity: .7; background: rgba(0,0,0,.4); padding: 4px 10px; border-radius: 999px; }
         @media (prefers-reduced-motion: reduce) { .wr-in, .wr-bars span { animation-duration: .01s !important; animation-delay: 0s !important; } .wr-cover.round, .wr-emoji, .wr-conf i { animation: none; } }
         #live-arena-fs { display: none; position: fixed; inset: 0; z-index: 9950; flex-direction: column; background: radial-gradient(ellipse at 50% 0%, #1b1f2e, #07080d 70%); }
@@ -5863,7 +5879,7 @@ function wrAdd(en) { // dédoublonnage : même titre à moins de 4 min (ou sa du
 function wrEntry(tr, t) {
     const im = tr.album && tr.album.images && (tr.album.images[1] || tr.album.images[0]);
     const ar = (tr.artists || []).map(a => a.name);
-    return { t: t, id: tr.id, n: tr.name || '?', a: ar[0] || '', aa: ar.join(', '), img: im ? im.url : '', d: tr.duration_ms || 0 };
+    return { t: t, id: tr.id, n: tr.name || '?', a: ar[0] || '', aa: ar.join(', '), img: im ? im.url : '', al: (tr.album && tr.album.name) || '', d: tr.duration_ms || 0 };
 }
 function wrLogTrack(it) { if (!it || !it.id || it.type === 'episode') return; wrAdd(wrEntry(it, Date.now())); }
 function wrFromRecent(item) { const tr = item && item.track; if (!tr || !tr.id || !item.played_at) return; wrAdd(wrEntry(tr, new Date(item.played_at).getTime() - (tr.duration_ms || 0))); }
@@ -5875,22 +5891,30 @@ function wrPeriod(now) { // semaine terminée la plus récente : dimanche 20 h �
 }
 function wrStats(s, e) {
     const L = wrLoad().filter(x => x.t >= s.getTime() && x.t < e.getTime());
-    const tr = {}, ar = {}, hours = new Array(24).fill(0), days = new Array(7).fill(0); let ms = 0;
+    const tr = {}, ar = {}, al = {}, hours = new Array(24).fill(0), days = new Array(7).fill(0); let ms = 0;
     L.forEach(x => {
         ms += x.d || 190000; const d = new Date(x.t); hours[d.getHours()]++; days[(d.getDay() + 6) % 7]++;
         const t = tr[x.id] || (tr[x.id] = { n: x.n, a: x.a, img: x.img, c: 0 }); t.c++;
+        if (x.al) { const k = x.al + '|' + x.a, b = al[k] || (al[k] = { n: x.al, a: x.a, img: x.img, c: 0 }); b.c++; }
         const a = ar[x.a || '?'] || (ar[x.a || '?'] = { n: x.a || 'Artiste inconnu', img: x.img, c: 0 }); a.c++;
     });
     const sortC = o => Object.values(o).sort((a, b) => b.c - a.c);
     let sg = { s: 0, n: 0 }; try { JSON.parse(localStorage.getItem(WR_SING_KEY) || '[]').forEach(x => { if (x.t >= s.getTime() && x.t < e.getTime()) { sg.s += x.s; sg.n += x.n; } }); } catch (er) {}
     const night = hours.slice(0, 5).concat(hours.slice(22)).reduce((a, b) => a + b, 0), morning = hours.slice(5, 11).reduce((a, b) => a + b, 0);
-    return { plays: L.length, minutes: Math.round(ms / 60000), uniq: Object.keys(tr).length, tracks: sortC(tr), artists: sortC(ar), hours, days, night, morning, sing: sg };
+    return { plays: L.length, minutes: Math.round(ms / 60000), uniq: Object.keys(tr).length, tracks: sortC(tr), artists: sortC(ar), albums: sortC(al), hours, days, night, morning, sing: sg };
+}
+const WR_FAKE_COV = [['#ff4f9a', '#7b3df0', '🎸'], ['#18d6b0', '#1b8cf0', '🎹'], ['#ffb400', '#ff3d54', '🎤'], ['#12b44f', '#0e6f6a', '🥁'], ['#c13cf0', '#5a3df0', '🎷'], ['#ff7a18', '#ffd24d', '🎧']];
+function wrFakeCover(i) { // pochette fictive (SVG) pour le mode test
+    const c = WR_FAKE_COV[i % WR_FAKE_COV.length];
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient></defs><rect width="300" height="300" fill="url(#g)"/><circle cx="225" cy="75" r="62" fill="rgba(255,255,255,.2)"/><circle cx="70" cy="245" r="95" fill="rgba(0,0,0,.2)"/><text x="150" y="195" font-size="112" text-anchor="middle">' + c[2] + '</text></svg>';
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
 }
 function wrDemo() {
-    const T = [['Exemple · Titre A', 'Artiste Démo', 9], ['Exemple · Titre B', 'Artiste Démo', 7], ['Exemple · Titre C', 'Groupe Test', 6], ['Exemple · Titre D', 'Chanteuse Fictive', 4], ['Exemple · Titre E', 'Groupe Test', 3]];
-    const tracks = T.map(x => ({ n: x[0], a: x[1], img: '', c: x[2] })), am = {}; tracks.forEach(t => { am[t.a] = am[t.a] || { n: t.a, img: '', c: 0 }; am[t.a].c += t.c; });
+    const T = [['Étoiles Filantes', 'Luna Verde', 'Nuits Électriques', 9], ['Minuit Doré', 'Les Néons', 'Soleil d’Hiver', 7], ['Reviens Danser', 'Luna Verde', 'Nuits Électriques', 6], ['Soleil d’Hiver', 'Aurore Blanche', 'Soleil d’Hiver', 4], ['Vague à l’Âme', 'DJ Mirage', 'Horizons', 3]];
+    const tracks = T.map((x, i) => ({ n: x[0], a: x[1], img: wrFakeCover(i), c: x[3], al: x[2] })), am = {}, alb = {};
+    tracks.forEach((t, i) => { am[t.a] = am[t.a] || { n: t.a, img: wrFakeCover(i), c: 0 }; am[t.a].c += t.c; alb[t.al] = alb[t.al] || { n: t.al, a: t.a, img: wrFakeCover(i + 2), c: 0 }; alb[t.al].c += t.c; });
     const hours = new Array(24).fill(0); [[8, 3], [12, 4], [18, 6], [21, 9], [22, 7], [23, 5], [0, 2]].forEach(h => hours[h[0]] = h[1]);
-    return { plays: 29, minutes: 96, uniq: 5, tracks, artists: Object.values(am).sort((a, b) => b.c - a.c), hours, days: [3, 5, 2, 6, 4, 7, 2], night: 14, morning: 3, sing: { s: 37, n: 52 }, demo: true };
+    return { plays: 29, minutes: 96, uniq: 5, tracks, artists: Object.values(am).sort((a, b) => b.c - a.c), albums: Object.values(alb).sort((a, b) => b.c - a.c), hours, days: [3, 5, 2, 6, 4, 7, 2], night: 14, morning: 3, sing: { s: 37, n: 52 }, demo: true };
 }
 function wrPersona(st) {
     const top = st.tracks[0], pl = Math.max(1, st.plays), sp = st.sing.n ? st.sing.s / st.sing.n : 0;
@@ -5905,30 +5929,63 @@ const WR_DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'd
 function wrEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function wrImg(u, cls) { return u ? '<img class="' + cls + '" src="' + wrEsc(u) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '<div class="' + cls + '">🎵</div>'; }
 function wrFmtDate(d) { return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+function wrHm(min) { const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h ' + String(m).padStart(2, '0') : m + ' min'; }
+function wrFirstKinds(st) { const k = []; if (st.artists[0]) k.push('artist'); if (st.albums && st.albums[0]) k.push('album'); if (st.sing.n >= 10) k.push('sing'); return k; }
 function wrSlides(st, per) {
-    const S = [], top = st.tracks[0], tA = st.artists[0], pe = wrPersona(st), H = st.hours, D = st.days;
-    const pkH = H.indexOf(Math.max.apply(null, H)), pkD = D.indexOf(Math.max.apply(null, D)), mxH = Math.max(1, Math.max.apply(null, H)), mxD = Math.max(1, Math.max.apply(null, D));
-    const pct = st.sing.n ? Math.round(100 * st.sing.s / st.sing.n) : 0, C = 2 * Math.PI * 70;
-    S.push({ th: ['#7b3df0', '#ff4f9a', '#ffd6ec'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Ta semaine en musique</div><div class="wr-big wr-in" style="--i:1">Wrapped</div><div class="wr-sub wr-in" style="--i:2">du ' + wrEsc(wrFmtDate(per.s)) + ' au ' + wrEsc(wrFmtDate(new Date(per.e.getTime() - 3600000))) + '</div><div class="wr-sub wr-in" style="--i:3">Prêt(e) pour ton bilan ? ✨</div></div>' });
-    S.push({ th: ['#1b8cf0', '#18d6b0', '#d6fff4'], h: '<div class="wr-s"><div class="wr-k wr-in">Tu as écouté</div><div class="wr-big wr-in" style="--i:1"><span class="wr-count" data-to="' + st.minutes + '">0</span></div><div class="wr-h wr-in" style="--i:2">minutes de musique</div><div class="wr-sub wr-in" style="--i:3">sur <b>' + st.plays + '</b> écoutes et <b>' + st.uniq + '</b> titres différents</div></div>' });
-    if (tA) S.push({ th: ['#ff7a18', '#ff3d54', '#ffe1c2'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton artiste n°1</div>' + wrImg(tA.img, 'wr-cover wr-in" style="--i:1;border-radius:50%') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(tA.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + tA.c + ' écoutes cette semaine</div>' + (st.artists[1] ? '<div class="wr-sub wr-in" style="--i:4;font-size:.9rem">puis ' + st.artists.slice(1, 3).map(a => wrEsc(a.n)).join(' et ') + '</div>' : '') + '</div>' });
-    if (top) S.push({ th: ['#12b44f', '#0e6f6a', '#d4ffe3'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton titre n°1</div>' + wrImg(top.img, 'wr-cover wr-in" style="--i:1') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(top.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(top.a) + ' · écouté <b>' + top.c + ' fois</b></div></div>' });
-    if (st.tracks.length > 1) S.push({ th: ['#c13cf0', '#5a3df0', '#f0d6ff'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton top 5</div><div class="wr-list">' + st.tracks.slice(0, 5).map((t, i) => '<div class="wr-row wr-in" style="--i:' + (i + 1) + '"><span class="rk">' + (i + 1) + '</span>' + wrImg(t.img, 'ph').replace('class="ph"', 'class="ph"') + '<div class="tx"><div class="t1">' + wrEsc(t.n) + '</div><div class="t2">' + wrEsc(t.a) + '</div></div><span class="ct">×' + t.c + '</span></div>').join('') + '</div></div>' });
-    S.push({ th: ['#3a4bf0', '#a23df0', '#dcd6ff'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton moment musical</div><div class="wr-h wr-in" style="--i:1">' + (pkH >= 0 ? 'Vers ' + pkH + ' h' : '—') + ', le ' + WR_DAYS[pkD] + '</div><div class="wr-bars wr-in" style="--i:2" title="Écoutes par heure">' + H.map((v, i) => '<span class="' + (i === pkH ? 'pk' : '') + '" style="--i:' + i + ';--h:' + Math.max(4, Math.round(100 * v / mxH)) + '%"></span>').join('') + '</div><div class="wr-lbl wr-in" style="--i:3"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div><div class="wr-bars wr-in" style="--i:4;height:64px">' + D.map((v, i) => '<span class="' + (i === pkD ? 'pk' : '') + '" style="--i:' + i + ';--h:' + Math.max(6, Math.round(100 * v / mxD)) + '%"></span>').join('') + '</div><div class="wr-lbl wr-in" style="--i:5"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div></div>' });
-    if (st.sing.n >= 10) S.push({ th: ['#f0b400', '#f06a00', '#fff1c2'], h: '<div class="wr-s"><div class="wr-k wr-in">Chant Synchro</div><div class="wr-ring wr-in" style="--i:1"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="12"/><circle cx="80" cy="80" r="70" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - pct / 100)).toFixed(1) + '" style="transition:stroke-dashoffset 1.4s ease"/></svg><div class="v">' + pct + '%</div></div><div class="wr-h wr-in" style="--i:2">' + st.sing.s + ' lignes chantées</div><div class="wr-sub wr-in" style="--i:3">sur ' + st.sing.n + ' lignes de paroles</div></div>' });
+    const S = [], top = st.tracks[0], pe = wrPersona(st), kinds = wrFirstKinds(st), first = kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : '';
+    const sd = wrFmtDate(per.s) + ' – ' + wrFmtDate(new Date(per.e.getTime() - 3600000));
+    // 1) première carte : tirée au hasard parmi artiste n°1 / album le plus écouté / Chant Synchro (si données)
+    if (first === 'artist') { const a = st.artists[0]; S.push({ th: ['#ff7a18', '#ff3d54', '#ffe1c2'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton artiste n°1 de la semaine</div>' + wrImg(a.img, 'wr-cover wr-in" style="--i:1;border-radius:50%') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(a.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + a.c + ' écoutes cette semaine</div>' + (st.artists[1] ? '<div class="wr-sub wr-in" style="--i:4;font-size:.9rem">puis ' + st.artists.slice(1, 3).map(x => wrEsc(x.n)).join(' et ') + '</div>' : '') + '</div>' }); }
+    else if (first === 'album') { const b = st.albums[0]; S.push({ th: ['#12b44f', '#0e6f6a', '#d4ffe3'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton album de la semaine</div>' + wrImg(b.img, 'wr-cover wr-in" style="--i:1') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(b.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(b.a) + ' · ' + b.c + ' écoutes</div></div>' }); }
+    else if (first === 'sing') { const pct = Math.round(100 * st.sing.s / st.sing.n), C = 2 * Math.PI * 70; S.push({ th: ['#f0b400', '#f06a00', '#fff1c2'], h: '<div class="wr-s"><div class="wr-k wr-in">Chant Synchro</div><div class="wr-ring wr-in" style="--i:1"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="12"/><circle cx="80" cy="80" r="70" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" style="transition:stroke-dashoffset 1.6s .4s ease" data-off="' + (C * (1 - pct / 100)).toFixed(1) + '"/></svg><div class="v">' + pct + '%</div></div><div class="wr-h wr-in" style="--i:2">' + st.sing.s + ' lignes chantées</div><div class="wr-sub wr-in" style="--i:3">sur ' + st.sing.n + ' lignes de paroles</div></div>' }); }
+    // 2) top 5 des titres, le n°1 en grand
+    if (top) S.push({ th: ['#c13cf0', '#5a3df0', '#f0d6ff'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton top 5 de la semaine</div><div class="wr-hero wr-in" style="--i:1">' + wrImg(top.img, 'wr-cover') + '<div class="wr-crown">👑 N°1</div><div class="wr-h">' + wrEsc(top.n) + '</div><div class="wr-sub">' + wrEsc(top.a) + ' · écouté <b>' + top.c + ' fois</b></div></div><div class="wr-list">' + st.tracks.slice(1, 5).map((t, i) => '<div class="wr-row wr-in" style="--i:' + (i + 2) + '"><span class="rk">' + (i + 2) + '</span>' + wrImg(t.img, 'ph') + '<div class="tx"><div class="t1">' + wrEsc(t.n) + '</div><div class="t2">' + wrEsc(t.a) + '</div></div><span class="ct">×' + t.c + '</span></div>').join('') + '</div></div>' });
+    // 3) temps d'écoute
+    S.push({ th: ['#1b8cf0', '#18d6b0', '#d6fff4'], h: '<div class="wr-s"><div class="wr-k wr-in">Temps d’écoute de la semaine</div><div class="wr-big wr-in" style="--i:1"><span class="wr-count" data-to="' + st.minutes + '">0</span></div><div class="wr-h wr-in" style="--i:2">minutes de musique</div><div class="wr-sub wr-in" style="--i:3">soit <b>' + wrHm(st.minutes) + '</b> · ' + st.plays + ' écoutes · ' + st.uniq + ' titres différents</div></div>' });
+    // 4) personnalité
     S.push({ th: ['#8a3df0', '#f03d8a', '#ffd6f0'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Cette semaine, tu es</div><div class="wr-in" style="--i:1"><div class="wr-emoji">' + pe[0] + '</div></div><div class="wr-h wr-in" style="--i:2">' + wrEsc(pe[1]) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(pe[2]) + '</div></div>' });
-    S.push({ th: ['#7b3df0', '#18d6b0', '#d6fff4'], last: 1, h: '<div class="wr-s"><div class="wr-k wr-in">À dimanche prochain 🎶</div><div class="wr-h wr-in" style="--i:1">' + (top ? wrEsc(top.n) : 'Bonne écoute') + '</div><div class="wr-sub wr-in" style="--i:2">' + (tA ? 'avec ' + wrEsc(tA.n) + ' en tête · ' : '') + st.minutes + ' min · ' + st.plays + ' écoutes</div><div class="wr-btns wr-in" style="--i:3"><button type="button" onclick="wrCopy()">📋 Copier mon résumé</button><button type="button" class="g" onclick="wrClose()">Terminer</button></div></div>' });
+    // 5) résumé + bouton télécharger
+    S.push({ th: ['#7b3df0', '#18d6b0', '#d6fff4'], last: 1, h: '<div class="wr-s"><div class="wr-recap wr-in" style="--i:0"><div class="rk">Mon Wrapped · ' + wrEsc(sd) + '</div>' + (top ? '<div class="rc">' + wrImg(top.img, 'rcv') + '<div class="rt"><b>' + wrEsc(top.n) + '</b><span>' + wrEsc(top.a) + '</span></div></div>' : '') + '<div class="rcs">' + st.tracks.slice(0, 5).map(t => wrImg(t.img, 'rs')).join('') + '</div><div class="rst"><span><b>' + st.minutes + '</b> min</span><span><b>' + st.plays + '</b> écoutes</span><span>' + pe[0] + ' ' + wrEsc(pe[1]) + '</span></div></div><div class="wr-btns wr-in" style="--i:2"><button type="button" onclick="wrDownload(this)">⬇️ Télécharger l’image</button><button type="button" class="g" onclick="wrCopy(this)">📋 Copier</button><button type="button" class="g" onclick="wrClose()">Terminer</button></div></div>' });
     return S;
+}
+function wrRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function wrLoadImg(u) { return new Promise(res => { if (!u) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; const to = setTimeout(() => res(null), 4000); im.onload = () => { clearTimeout(to); res(im); }; im.onerror = () => { clearTimeout(to); res(null); }; im.src = u; }); }
+async function wrDownload(btn) { // image 1080×1920 du résumé
+    const st = wrState.st, per = wrState.per; if (!st) return; const old = btn ? btn.textContent : ''; if (btn) btn.textContent = '⏳ Création…';
+    try {
+        const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), th = (wrState.slides[wrState.slides.length - 1] || {}).th || ['#7b3df0', '#18d6b0'];
+        const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b0b16'); g.addColorStop(0.5, '#15112b'); g.addColorStop(1, '#0b0b16'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        let r = c.createRadialGradient(W * 0.2, 0, 0, W * 0.2, 0, 900); r.addColorStop(0, th[0] + 'cc'); r.addColorStop(1, 'transparent'); c.fillStyle = r; c.fillRect(0, 0, W, H);
+        r = c.createRadialGradient(W * 0.9, H, 0, W * 0.9, H, 1000); r.addColorStop(0, th[1] + 'bb'); r.addColorStop(1, 'transparent'); c.fillStyle = r; c.fillRect(0, 0, W, H);
+        const imgs = await Promise.all(st.tracks.slice(0, 5).map(t => wrLoadImg(t.img))), pe = wrPersona(st), top = st.tracks[0];
+        c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '900 92px system-ui, sans-serif'; c.fillText('Mon Wrapped', W / 2, 150);
+        c.font = '600 38px system-ui, sans-serif'; c.globalAlpha = 0.8; c.fillText(wrFmtDate(per.s) + ' – ' + wrFmtDate(new Date(per.e.getTime() - 3600000)), W / 2, 210); c.globalAlpha = 1;
+        const S0 = 520, X0 = (W - S0) / 2, Y0 = 270; c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 60; c.shadowOffsetY = 20; wrRound(c, X0, Y0, S0, S0, 36); c.fillStyle = '#333'; c.fill(); c.restore();
+        c.save(); wrRound(c, X0, Y0, S0, S0, 36); c.clip(); if (imgs[0]) c.drawImage(imgs[0], X0, Y0, S0, S0); else { const gg = c.createLinearGradient(X0, Y0, X0 + S0, Y0 + S0); gg.addColorStop(0, th[0]); gg.addColorStop(1, th[1]); c.fillStyle = gg; c.fillRect(X0, Y0, S0, S0); c.font = '200px system-ui'; c.fillStyle = '#fff'; c.fillText('🎵', W / 2, Y0 + S0 / 2 + 70); } c.restore();
+        c.fillStyle = '#ffd24d'; c.font = '800 40px system-ui, sans-serif'; c.fillText('👑 TITRE N°1', W / 2, Y0 + S0 + 72);
+        const fit = (txt, max, font, px) => { c.font = font.replace('PX', px); let t = txt; while (c.measureText(t).width > max && t.length > 4) t = t.slice(0, -2); return t === txt ? t : t.trim() + '…'; };
+        c.fillStyle = '#fff'; c.fillText(fit(top ? top.n : '—', 900, '900 PXpx system-ui, sans-serif', 64), W / 2, Y0 + S0 + 150);
+        c.globalAlpha = 0.8; c.fillText(fit(top ? top.a + ' · ×' + top.c : '', 900, '600 PXpx system-ui, sans-serif', 38), W / 2, Y0 + S0 + 205); c.globalAlpha = 1;
+        let y = 1090; c.textAlign = 'left';
+        st.tracks.slice(1, 5).forEach((t, i) => { const im = imgs[i + 1], x = 110; c.fillStyle = 'rgba(255,255,255,.1)'; wrRound(c, x, y, 860, 104, 22); c.fill(); c.save(); wrRound(c, x + 12, y + 12, 80, 80, 12); c.clip(); if (im) c.drawImage(im, x + 12, y + 12, 80, 80); else { c.fillStyle = th[0]; c.fillRect(x + 12, y + 12, 80, 80); } c.restore(); c.fillStyle = '#fff'; c.font = '900 44px system-ui, sans-serif'; c.fillText(String(i + 2), x + 112, y + 70); c.font = '800 34px system-ui, sans-serif'; c.fillText(fit(t.n, 560, '800 PXpx system-ui, sans-serif', 34), x + 170, y + 48); c.globalAlpha = 0.7; c.font = '500 26px system-ui, sans-serif'; c.fillText(fit(t.a, 560, '500 PXpx system-ui, sans-serif', 26), x + 170, y + 84); c.globalAlpha = 1; c.textAlign = 'right'; c.font = '800 34px system-ui, sans-serif'; c.fillText('×' + t.c, x + 835, y + 66); c.textAlign = 'left'; y += 120; });
+        c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '900 120px system-ui, sans-serif'; c.fillText(String(st.minutes), W / 2 - 200, 1710); c.font = '700 38px system-ui, sans-serif'; c.fillText('minutes d’écoute', W / 2 - 200, 1760);
+        c.font = '110px system-ui, sans-serif'; c.fillText(pe[0], W / 2 + 260, 1700); c.font = '800 44px system-ui, sans-serif'; c.fillText(pe[1], W / 2 + 260, 1770);
+        c.globalAlpha = 0.6; c.font = '600 32px system-ui, sans-serif'; c.fillText('Lyrics Original', W / 2, 1860); c.globalAlpha = 1;
+        const blob = await new Promise(res => cv.toBlob(res, 'image/png')); if (!blob) throw new Error('canvas');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wrapped-' + (per.id || 'test') + '.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        if (btn) btn.textContent = '✅ Image téléchargée';
+    } catch (e) { if (btn) btn.textContent = '⚠️ Échec, réessaie'; console.warn('Wrapped image', e); }
+    if (btn) setTimeout(() => { btn.textContent = old; }, 2500);
 }
 let wrState = { slides: [], i: 0, t: 0, st: null, per: null, test: false, left: 0, started: 0, hold: false };
 function wrClose() {
     const o = document.getElementById('wrapped-fs'); if (!o) return; clearTimeout(wrState.t); o.classList.remove('open', 'hold'); document.body.classList.remove('wr-open');
 }
-function wrCopy() {
+function wrCopy(btn) {
     const st = wrState.st, per = wrState.per; if (!st) return; const t = st.tracks[0], a = st.artists[0];
     const txt = '🎧 Mon Wrapped du ' + wrFmtDate(per.s) + ' au ' + wrFmtDate(new Date(per.e.getTime() - 3600000)) + '\n⏱️ ' + st.minutes + ' min · ' + st.plays + ' écoutes\n' + (a ? '🎤 Artiste n°1 : ' + a.n + '\n' : '') + (t ? '🎵 Titre n°1 : ' + t.n + ' (×' + t.c + ')\n' : '') + '— Lyrics Original';
     try { navigator.clipboard.writeText(txt); } catch (e) {}
-    const b = document.querySelector('#wr-stage .wr-btns button'); if (b) b.textContent = '✅ Copié !';
+    if (btn) { const o = btn.textContent; btn.textContent = '✅ Copié !'; setTimeout(() => { btn.textContent = o; }, 1800); }
 }
 function wrConfetti() {
     const o = document.getElementById('wrapped-fs'); let c = o.querySelector('.wr-conf'); if (c) c.remove(); c = document.createElement('div'); c.className = 'wr-conf';
@@ -5936,34 +5993,40 @@ function wrConfetti() {
     for (let i = 0; i < 46; i++) { const e = document.createElement('i'); e.style.left = (Math.random() * 100) + '%'; e.style.background = cols[i % cols.length]; e.style.animationDuration = (2.4 + Math.random() * 2.4) + 's'; e.style.animationDelay = (Math.random() * 0.8) + 's'; c.appendChild(e); }
     o.appendChild(c); setTimeout(() => { try { c.remove(); } catch (e) {} }, 6000);
 }
-function wrGo(i) {
+function wrGo(i, dir) {
     const o = document.getElementById('wrapped-fs'), S = wrState.slides; if (!o || !S.length) return;
-    if (i < 0) i = 0; if (i >= S.length) { if (wrState.test) { wrClose(); } else { wrClose(); } return; }
-    clearTimeout(wrState.t); wrState.i = i; const sl = S[i], dur = sl.last ? 0 : 5500;
+    if (i < 0) i = 0; if (i >= S.length) { wrClose(); return; }
+    dir = dir || (i < wrState.i ? -1 : 1); clearTimeout(wrState.t); const first = !wrState.shown; wrState.shown = true; wrState.i = i; const sl = S[i], dur = sl.last ? 0 : 5500;
     o.style.setProperty('--wa', sl.th[0]); o.style.setProperty('--wb', sl.th[1]); o.style.setProperty('--wa2', sl.th[2]);
-    const st = document.getElementById('wr-stage'); st.innerHTML = sl.h + (wrState.test ? '' : '');
+    const st = document.getElementById('wr-stage'), kind = (wrState.n = (wrState.n || 0) + 1) % 2 ? 'slide' : 'zoom'; // 2 animations de transition, en alternance
+    const oldOut = document.getElementById('wr-out'); if (oldOut) oldOut.remove();
+    const prev = st.firstElementChild;
+    if (prev && !first) { const out = document.createElement('div'); out.id = 'wr-out'; out.className = kind + (dir < 0 ? ' back' : ''); out.appendChild(prev); o.appendChild(out); setTimeout(() => { try { out.remove(); } catch (e) {} }, 520); }
+    st.innerHTML = sl.h; const nw = st.firstElementChild; if (nw && !first) nw.classList.add('wr-enter-' + kind + (dir < 0 ? '-b' : ''));
     const bar = document.getElementById('wr-bar'); bar.innerHTML = S.map((x, k) => '<i class="' + (k < i ? 'done' : (k === i ? 'cur' : '')) + '" style="--d:' + (dur / 1000) + 's"><b></b></i>').join('');
-    if (sl.last) { bar.querySelector('i.cur b').style.width = '100%'; bar.querySelector('i.cur b').style.animation = 'none'; if (!wrState.test && wrState.per) { try { localStorage.setItem(WR_SEEN_KEY, wrState.per.id); } catch (e) {} } }
+    if (sl.last) { const b = bar.querySelector('i.cur b'); if (b) { b.style.width = '100%'; b.style.animation = 'none'; } if (!wrState.test && wrState.per) { try { localStorage.setItem(WR_SEEN_KEY, wrState.per.id); } catch (e) {} } }
     st.querySelectorAll('.wr-count').forEach(el => { const to = +el.dataset.to || 0, t0 = performance.now(); (function tick(n) { const k = Math.min(1, (n - t0) / 1500), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1 && el.isConnected) requestAnimationFrame(tick); })(t0); });
+    st.querySelectorAll('circle[data-off]').forEach(el => requestAnimationFrame(() => requestAnimationFrame(() => { el.style.strokeDashoffset = el.dataset.off; })));
     if (sl.conf) wrConfetti();
-    if (i === 0 || true) { const bgt = wrState.st && wrState.st.tracks && wrState.st.tracks[0] && wrState.st.tracks[0].img; const bg = document.getElementById('wr-bg'); if (bg && bgt) bg.style.backgroundImage = 'url("' + bgt.replace(/"/g, '') + '")'; }
-    o.classList.remove('hold'); wrState.started = Date.now(); wrState.left = dur;
-    if (dur) wrState.t = setTimeout(() => wrGo(wrState.i + 1), dur);
+    const bgt = wrState.st && wrState.st.tracks && wrState.st.tracks[0] && wrState.st.tracks[0].img; const bg = document.getElementById('wr-bg'); if (bg && bgt) bg.style.backgroundImage = 'url("' + bgt.replace(/"/g, '') + '")';
+    o.classList.remove('hold'); wrState.hold = false; wrState.started = Date.now(); wrState.left = dur;
+    if (dur) wrState.t = setTimeout(() => wrGo(wrState.i + 1, 1), dur);
 }
 function wrHold(on) {
     const o = document.getElementById('wrapped-fs'); if (!o || !o.classList.contains('open')) return; const sl = wrState.slides[wrState.i]; if (!sl || sl.last) return;
     if (on && !wrState.hold) { wrState.hold = true; o.classList.add('hold'); clearTimeout(wrState.t); wrState.left = Math.max(300, wrState.left - (Date.now() - wrState.started)); }
-    else if (!on && wrState.hold) { wrState.hold = false; o.classList.remove('hold'); wrState.started = Date.now(); wrState.t = setTimeout(() => wrGo(wrState.i + 1), wrState.left); }
+    else if (!on && wrState.hold) { wrState.hold = false; o.classList.remove('hold'); wrState.started = Date.now(); wrState.t = setTimeout(() => wrGo(wrState.i + 1, 1), wrState.left); }
 }
 function wrOpen(test) {
     const o = document.getElementById('wrapped-fs'); if (!o) return;
-    let per = wrPeriod(), st = wrStats(per.s, per.e);
-    if (test) { const now = new Date(); per = { s: new Date(now.getTime() - 7 * 86400000), e: now, id: 'test' }; st = wrStats(per.s, per.e); if (st.plays < 3) st = wrDemo(); }
-    wrState = { slides: wrSlides(st, per), i: 0, t: 0, st: st, per: per, test: !!test, left: 0, started: 0, hold: false };
+    let per = wrPeriod(), st;
+    if (test) { const now = new Date(); per = { s: new Date(now.getTime() - 7 * 86400000), e: now, id: 'test' }; st = wrDemo(); } else st = wrStats(per.s, per.e);
+    wrState = { slides: wrSlides(st, per), i: 0, t: 0, st: st, per: per, test: !!test, left: 0, started: 0, hold: false, shown: false, n: 0 };
+    const oo = document.getElementById('wr-out'); if (oo) oo.remove(); const stg = document.getElementById('wr-stage'); if (stg) stg.innerHTML = '';
     o.classList.add('open'); document.body.classList.add('wr-open');
     const old = o.querySelector('.wr-test'); if (old) old.remove();
-    if (test) { const tg = document.createElement('div'); tg.className = 'wr-test'; tg.textContent = st.demo ? '🧪 Test — données de démonstration (pas assez d\'écoutes enregistrées)' : '🧪 Test — tes 7 derniers jours'; o.appendChild(tg); }
-    wrGo(0);
+    if (test) { const tg = document.createElement('div'); tg.className = 'wr-test'; tg.textContent = '🧪 Test — faux titres et fausses pochettes (la 1re carte change à chaque ouverture)'; o.appendChild(tg); }
+    wrGo(0, 1);
 }
 async function wrappedAutoCheck() {
     const per = wrPeriod(); let seen = ''; try { seen = localStorage.getItem(WR_SEEN_KEY) || ''; } catch (e) {}
@@ -5976,9 +6039,9 @@ async function wrappedAutoCheck() {
     const L = document.getElementById('wr-tapL'), R = document.getElementById('wr-tapR'); if (!L || !R) return;
     let downAt = 0;
     [L, R].forEach(el => { el.addEventListener('pointerdown', () => { downAt = Date.now(); wrHold(true); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => wrHold(false))); });
-    L.addEventListener('click', () => { if (Date.now() - downAt < 350) wrGo(wrState.i - 1); });
-    R.addEventListener('click', () => { if (Date.now() - downAt < 350) wrGo(wrState.i + 1); });
-    document.addEventListener('keydown', e => { const o = document.getElementById('wrapped-fs'); if (!o || !o.classList.contains('open')) return; if (e.key === 'Escape') wrClose(); else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); wrGo(wrState.i + 1); } else if (e.key === 'ArrowLeft') wrGo(wrState.i - 1); });
+    L.addEventListener('click', () => { if (Date.now() - downAt < 350) wrGo(wrState.i - 1, -1); });
+    R.addEventListener('click', () => { if (Date.now() - downAt < 350) wrGo(wrState.i + 1, 1); });
+    document.addEventListener('keydown', e => { const o = document.getElementById('wrapped-fs'); if (!o || !o.classList.contains('open')) return; if (e.key === 'Escape') wrClose(); else if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); wrGo(wrState.i + 1, 1); } else if (e.key === 'ArrowLeft') wrGo(wrState.i - 1, -1); });
 })();
 function kfsPrevMarks(srcEl) { // ligne précédente du Karaoké : on recopie les mots jaunes (Chant Synchro) de la ligne d'origine
     const kp = document.getElementById('kl-prev'); if (!kp) return;
