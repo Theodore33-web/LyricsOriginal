@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.83";
+        const APP_VERSION = "v12.84";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -160,8 +160,9 @@
         .wr-h { font-size: clamp(1.7rem, 6.4vw, 3rem); font-weight: 900; line-height: 1.08; text-shadow: 0 4px 30px rgba(0,0,0,.35); }
         .wr-big { font-size: clamp(3.4rem, 17vw, 7.5rem); font-weight: 900; line-height: 1; background: linear-gradient(180deg, #fff, var(--wa2, #ffd6ec)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 28px rgba(0,0,0,.35)); }
         .wr-sub { font-size: 1.05rem; opacity: .88; max-width: 30em; line-height: 1.4; }
-        .wr-in { opacity: 0; transform: translateY(26px) scale(.96); animation: wrIn .7s cubic-bezier(.2,.9,.25,1) forwards; animation-delay: calc(var(--i, 0) * .16s + .05s); }
-        @keyframes wrIn { to { opacity: 1; transform: none; } }
+        .wr-in { animation: wrIn .7s cubic-bezier(.2,.9,.25,1) backwards; animation-delay: calc(var(--i, 0) * .16s + .05s); }
+        @keyframes wrIn { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+        body.anim-paused #wrapped-fs, body.anim-paused #wrapped-fs *, body.anim-paused #wrapped-fs *::before, body.anim-paused #wrapped-fs *::after, body.anim-paused #wr-out, body.anim-paused #wr-out * { animation-play-state: running !important; }
         .wr-cover { width: min(58vw, 260px); aspect-ratio: 1; border-radius: 14px; object-fit: cover; box-shadow: 0 18px 50px rgba(0,0,0,.55); background: linear-gradient(135deg, var(--wa, #6a3df0), var(--wb, #e84a8a)); display: flex; align-items: center; justify-content: center; font-size: 3.4rem; }
         .wr-cover.round { border-radius: 50%; animation: wrSpin 14s linear infinite, wrIn .7s forwards; }
         @keyframes wrSpin { to { rotate: 360deg; } }
@@ -5934,6 +5935,7 @@ function wrFirstKinds(st) { const k = []; if (st.artists[0]) k.push('artist'); i
 function wrSlides(st, per) {
     const S = [], top = st.tracks[0], pe = wrPersona(st), kinds = wrFirstKinds(st), first = kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : '';
     const sd = wrFmtDate(per.s) + ' – ' + wrFmtDate(new Date(per.e.getTime() - 3600000));
+    S.push({ th: ['#7b3df0', '#ff4f9a', '#ffd6ec'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Ta semaine en musique</div><div class="wr-big wr-in" style="--i:1">Wrapped</div><div class="wr-sub wr-in" style="--i:2">du ' + wrEsc(sd) + '</div><div class="wr-sub wr-in" style="--i:3">Prêt(e) pour ton bilan ? ✨</div></div>' });
     // 1) première carte : tirée au hasard parmi artiste n°1 / album le plus écouté / Chant Synchro (si données)
     if (first === 'artist') { const a = st.artists[0]; S.push({ th: ['#ff7a18', '#ff3d54', '#ffe1c2'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton artiste n°1 de la semaine</div>' + wrImg(a.img, 'wr-cover wr-in" style="--i:1;border-radius:50%') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(a.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + a.c + ' écoutes cette semaine</div>' + (st.artists[1] ? '<div class="wr-sub wr-in" style="--i:4;font-size:.9rem">puis ' + st.artists.slice(1, 3).map(x => wrEsc(x.n)).join(' et ') + '</div>' : '') + '</div>' }); }
     else if (first === 'album') { const b = st.albums[0]; S.push({ th: ['#12b44f', '#0e6f6a', '#d4ffe3'], h: '<div class="wr-s"><div class="wr-k wr-in">Ton album de la semaine</div>' + wrImg(b.img, 'wr-cover wr-in" style="--i:1') + '<div class="wr-h wr-in" style="--i:2">' + wrEsc(b.n) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(b.a) + ' · ' + b.c + ' écoutes</div></div>' }); }
@@ -5945,7 +5947,7 @@ function wrSlides(st, per) {
     // 4) personnalité
     S.push({ th: ['#8a3df0', '#f03d8a', '#ffd6f0'], conf: 1, h: '<div class="wr-s"><div class="wr-k wr-in">Cette semaine, tu es</div><div class="wr-in" style="--i:1"><div class="wr-emoji">' + pe[0] + '</div></div><div class="wr-h wr-in" style="--i:2">' + wrEsc(pe[1]) + '</div><div class="wr-sub wr-in" style="--i:3">' + wrEsc(pe[2]) + '</div></div>' });
     // 5) résumé + bouton télécharger
-    S.push({ th: ['#7b3df0', '#18d6b0', '#d6fff4'], last: 1, h: '<div class="wr-s"><div class="wr-recap wr-in" style="--i:0"><div class="rk">Mon Wrapped · ' + wrEsc(sd) + '</div>' + (top ? '<div class="rc">' + wrImg(top.img, 'rcv') + '<div class="rt"><b>' + wrEsc(top.n) + '</b><span>' + wrEsc(top.a) + '</span></div></div>' : '') + '<div class="rcs">' + st.tracks.slice(0, 5).map(t => wrImg(t.img, 'rs')).join('') + '</div><div class="rst"><span><b>' + st.minutes + '</b> min</span><span><b>' + st.plays + '</b> écoutes</span><span>' + pe[0] + ' ' + wrEsc(pe[1]) + '</span></div></div><div class="wr-btns wr-in" style="--i:2"><button type="button" onclick="wrDownload(this)">⬇️ Télécharger l’image</button><button type="button" class="g" onclick="wrCopy(this)">📋 Copier</button><button type="button" class="g" onclick="wrClose()">Terminer</button></div></div>' });
+    S.push({ th: ['#7b3df0', '#18d6b0', '#d6fff4'], last: 1, h: '<div class="wr-s"><div class="wr-recap wr-in" style="--i:0"><div class="rk">Mon Wrapped · ' + wrEsc(sd) + '</div>' + (top ? '<div class="rc">' + wrImg(top.img, 'rcv') + '<div class="rt"><b>' + wrEsc(top.n) + '</b><span>' + wrEsc(top.a) + '</span></div></div>' : '') + '<div class="rcs">' + st.tracks.slice(0, 5).map(t => wrImg(t.img, 'rs')).join('') + '</div><div class="rst"><span><b>' + st.minutes + '</b> min</span><span><b>' + st.plays + '</b> écoutes</span><span>' + pe[0] + ' ' + wrEsc(pe[1]) + '</span></div></div><div class="wr-btns wr-in" style="--i:2"><button type="button" onclick="wrDownload(this)">⬇️ Télécharger l’image</button><button type="button" class="g" onclick="wrClose()">Terminer</button></div></div>' });
     return S;
 }
 function wrRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -6008,7 +6010,6 @@ function wrGo(i, dir) {
     st.querySelectorAll('.wr-count').forEach(el => { const to = +el.dataset.to || 0, t0 = performance.now(); (function tick(n) { const k = Math.min(1, (n - t0) / 1500), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1 && el.isConnected) requestAnimationFrame(tick); })(t0); });
     st.querySelectorAll('circle[data-off]').forEach(el => requestAnimationFrame(() => requestAnimationFrame(() => { el.style.strokeDashoffset = el.dataset.off; })));
     if (sl.conf) wrConfetti();
-    const bgt = wrState.st && wrState.st.tracks && wrState.st.tracks[0] && wrState.st.tracks[0].img; const bg = document.getElementById('wr-bg'); if (bg && bgt) bg.style.backgroundImage = 'url("' + bgt.replace(/"/g, '') + '")';
     o.classList.remove('hold'); wrState.hold = false; wrState.started = Date.now(); wrState.left = dur;
     if (dur) wrState.t = setTimeout(() => wrGo(wrState.i + 1, 1), dur);
 }
@@ -6025,7 +6026,7 @@ function wrOpen(test) {
     const oo = document.getElementById('wr-out'); if (oo) oo.remove(); const stg = document.getElementById('wr-stage'); if (stg) stg.innerHTML = '';
     o.classList.add('open'); document.body.classList.add('wr-open');
     const old = o.querySelector('.wr-test'); if (old) old.remove();
-    if (test) { const tg = document.createElement('div'); tg.className = 'wr-test'; tg.textContent = '🧪 Test — faux titres et fausses pochettes (la 1re carte change à chaque ouverture)'; o.appendChild(tg); }
+    if (test) { const tg = document.createElement('div'); tg.className = 'wr-test'; tg.textContent = '🧪 Test — faux titres et fausses pochettes (la carte après l’intro change à chaque ouverture)'; o.appendChild(tg); }
     wrGo(0, 1);
 }
 async function wrappedAutoCheck() {
