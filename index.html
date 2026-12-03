@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.89";
+        const APP_VERSION = "v12.90";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -267,7 +267,7 @@
         body.xmas #xmas-hat.show { display: block; }
         .deco-frame img { display: block; width: 100%; height: auto; }
         /* Encadré Recommandation : même univers que la scénographie (reflets aux couleurs de la pochette) en style épuré */
-        #deco-reco { --pb: 255,255,255; --pt: #111; --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
+        #deco-reco { --pb: 255,255,255; --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
         #deco-reco .reco-bg { position: absolute; inset: -30%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 18% 32%, rgba(var(--rc1), .40), transparent 46%), radial-gradient(circle at 82% 72%, rgba(var(--rc2), .34), transparent 50%); filter: blur(26px); animation: recoDrift 18s ease-in-out infinite alternate; transition: opacity .6s; }
         @keyframes recoDrift { from { transform: translate(-3%, -2%) rotate(0deg) scale(1); } to { transform: translate(3%, 2%) rotate(9deg) scale(1.06); } }
         #deco-reco .reco-in { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; position: relative; }
@@ -280,7 +280,7 @@
         #deco-reco .reco-w { font-size: .76rem; color: rgba(255,255,255,.6); }
         #deco-reco .reco-btns { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
         #deco-reco .reco-ic { width: 1em; height: 1em; flex: none; } #deco-reco .reco-k { display: flex; align-items: center; gap: 6px; } #deco-reco .reco-k .reco-ic { color: rgb(var(--rc1)); width: 1.15em; height: 1.15em; filter: drop-shadow(0 0 6px rgba(var(--rc1), .7)); } #deco-reco .reco-again { display: inline-flex; align-items: center; justify-content: center; } #deco-reco .reco-again .reco-ic { width: 18px; height: 18px; }
-        #deco-reco .reco-play { transition: background .6s, color .6s, transform .15s, box-shadow .2s; background: rgb(var(--pb)) !important; color: var(--pt) !important; } #deco-reco .reco-play { border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 800; font-size: .92rem; cursor: pointer; background: #fff; color: #111; display: inline-flex; align-items: center; gap: 8px; transition: transform .15s, box-shadow .2s; box-shadow: 0 6px 22px rgba(var(--rc1), .35); }
+        #deco-reco .reco-play { border: 1px solid rgba(var(--pb), .5); border-radius: 999px; padding: 10px 22px; font-weight: 700; font-size: .92rem; cursor: pointer; background: rgba(var(--pb), .20); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: inline-flex; align-items: center; gap: 8px; transition: background .6s, border-color .6s, box-shadow .6s, transform .15s; box-shadow: 0 6px 26px rgba(var(--pb), .38), inset 0 0 0 1px rgba(255,255,255,.06); text-shadow: 0 1px 6px rgba(0,0,0,.35); } #deco-reco .reco-play:hover { background: rgba(var(--pb), .30); box-shadow: 0 8px 32px rgba(var(--pb), .5); }
         #deco-reco .reco-play:hover { transform: translateY(-1px) scale(1.03); } #deco-reco .reco-play:active { transform: scale(.97); }
         #deco-reco .reco-again { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-size: 1.05rem; cursor: pointer; transition: background .2s, transform .4s; }
         #deco-reco .reco-again:hover { background: rgba(255,255,255,.18); transform: rotate(180deg); }
@@ -5673,7 +5673,7 @@ function recoRender(state, msg) {
     box.innerHTML = (r.img ? '<img class="reco-cov" alt="" src="' + recoEsc(r.img) + '">' : '<div class="reco-cov"></div>') + '<div class="reco-tx"><div class="reco-k"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path fill="currentColor" d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg> Pour toi</div><div class="reco-t">' + recoEsc(r.name) + '</div><div class="reco-a">' + recoEsc(r.artist) + '</div><div class="reco-w">' + recoEsc(r.why) + '</div><div class="reco-btns"><button type="button" class="reco-play" onclick="recoPlay(this)"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg> Écouter</button><button type="button" class="reco-again" onclick="recoNew()" title="Une autre idée" aria-label="Une autre idée"><svg class="reco-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>';
     recoTint();
 }
-function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (!x || !x.c1) return; const c = x.c1.map(Math.round); f.style.setProperty('--rc2', c.join(',')); f.style.setProperty('--pb', c.join(',')); const L = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]); f.style.setProperty('--pt', L > 150 ? '#111' : '#fff'); } catch (e) {} }
+function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (!x || !x.c1) return; const c = x.c1.map(Math.round); f.style.setProperty('--rc2', c.join(',')); f.style.setProperty('--pb', c.join(',')); } catch (e) {} }
 setInterval(() => { try { if (decoGet('reco') && !document.hidden) recoTint(); } catch (e) {} }, 2500);
 async function recoNew() {
     if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
@@ -5995,7 +5995,14 @@ function kfsTick() {
 }
 // ===================== WRAPPED hebdomadaire =====================
 // Bilan de la semaine (dimanche 20 h → dimanche 20 h). Disponible dès le dimanche soir, affiché à la connexion tant qu'il n'a pas été vu jusqu'au bout.
-const WR_LOG_KEY = 'wrappedLog', WR_SEEN_KEY = 'wrappedSeen', WR_SING_KEY = 'wrappedSingLog';
+const WR_ARCH_KEY = 'wrappedArchive', WR_LOG_KEY = 'wrappedLog', WR_SEEN_KEY = 'wrappedSeen', WR_SING_KEY = 'wrappedSingLog';
+function wrArchive() { try { return JSON.parse(localStorage.getItem(WR_ARCH_KEY) || '[]'); } catch (e) { return []; } }
+function wrArchiveSave(per, st) { // mémorise chaque Wrapped vu (stats condensées) pour un futur bilan de fin d'année
+    if (!per || !st || st.demo) return; const L = wrArchive().filter(x => x.id !== per.id), sl = (a, n) => a.slice(0, n).map(x => ({ n: x.n, a: x.a, al: x.al, img: x.img, c: x.c }));
+    L.push({ id: per.id, s: per.s.getTime(), e: per.e.getTime(), seenAt: Date.now(), plays: st.plays, minutes: st.minutes, uniq: st.uniq, tracks: sl(st.tracks, 30), artists: sl(st.artists, 15), albums: sl(st.albums, 15), hours: st.hours, days: st.days, night: st.night, morning: st.morning, sing: st.sing });
+    L.sort((a, b) => a.s - b.s); try { localStorage.setItem(WR_ARCH_KEY, JSON.stringify(L)); } catch (e) { try { localStorage.setItem(WR_ARCH_KEY, JSON.stringify(L.map(x => Object.assign({}, x, { tracks: x.tracks.slice(0, 10), albums: x.albums.slice(0, 5), artists: x.artists.slice(0, 8) })))); } catch (e2) {} }
+}
+function wrSeenCount() { return wrArchive().length; }
 function wrLoad() { try { return JSON.parse(localStorage.getItem(WR_LOG_KEY) || '[]'); } catch (e) { return []; } }
 function wrAdd(en) { // dédoublonnage : même titre à moins de 4 min (ou sa durée + 1 min) = même écoute
     if (!en || !en.id || !en.t) return; const log = wrLoad();
@@ -6136,7 +6143,7 @@ function wrGo(i, dir) {
     o.classList.remove('hold'); wrState.hold = false;
     const apply = () => { // la nouvelle carte n'est insérée qu'une fois l'ancienne partie
         st.innerHTML = sl.h; const nw = st.firstElementChild; if (nw && !first) nw.classList.add('wr-enter-' + kind + (dir < 0 ? '-b' : ''));
-        if (sl.last) { const b = bar.querySelector('i.cur b'); if (b) { b.style.width = '100%'; b.style.animation = 'none'; } if (!wrState.test && wrState.per) { try { localStorage.setItem(WR_SEEN_KEY, wrState.per.id); } catch (e) {} } }
+        if (sl.last) { const b = bar.querySelector('i.cur b'); if (b) { b.style.width = '100%'; b.style.animation = 'none'; } if (!wrState.test && wrState.per) { try { localStorage.setItem(WR_SEEN_KEY, wrState.per.id); } catch (e) {} try { wrArchiveSave(wrState.per, wrState.st); } catch (e) {} } }
         st.querySelectorAll('.wr-count').forEach(el => { const to = +el.dataset.to || 0, t0 = performance.now(); (function tick(n) { const k = Math.min(1, (n - t0) / 1500), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1 && el.isConnected) requestAnimationFrame(tick); })(t0); });
         st.querySelectorAll('circle[data-off]').forEach(el => requestAnimationFrame(() => requestAnimationFrame(() => { el.style.strokeDashoffset = el.dataset.off; })));
         if (sl.conf) wrConfetti();
@@ -8844,6 +8851,24 @@ function ensureCreditsModal() {
             <li><strong>Mini-jeu rythme 🕹️</strong> et <strong>DJ (Gemini)</strong> — annonces et anecdotes DJ générées, petit son joué automatiquement.</li>
         </ul>
 
+        <h3>🎁 Wrapped de la semaine</h3>
+        <ul>
+            <li><strong>Bilan hebdomadaire</strong> — chaque dimanche à 20 h, un récit animé de ta semaine : artiste ou album n°1, top 5 titres, temps d'écoute, personnalité, chant synchro et récapitulatif téléchargeable en image.</li>
+            <li><strong>Affiché après la connexion Spotify</strong> tant que tu ne l'as pas vu en entier ; un bouton test (fausses pochettes) est dans la boîte à outils.</li>
+            <li><strong>Archive permanente</strong> — chaque Wrapped vu est conservé (stats condensées) pour préparer un futur Wrapped de fin d'année. <span id="credits-wr-count"></span></li>
+        </ul>
+
+        <h3>✨ Recommandation</h3>
+        <ul>
+            <li><strong>Encadré épuré « Pour toi »</strong> (désactivé par défaut, dans les Paramètres) — propose un titre avec un bouton Écouter dont les couleurs suivent la pochette en cours ; ↻ pour une autre idée.</li>
+            <li><strong>Critères</strong> — tes artistes les plus écoutés sur 45 jours et le titre en cours, un titre du même univers (genre), jamais déjà écouté ni déjà proposé.</li>
+        </ul>
+
+        <h3>🎮 Live Arena</h3>
+        <ul>
+            <li><strong>Bouton toujours présent</strong> dans la boîte à outils : jeu GDevelop en grand écran, avec une LED (jaune = rien envoyé, verte = envoi continu vers Google Apps Script).</li>
+        </ul>
+
         <h3>📱 Appareils : Timebox Evo 🔊 et Pixoo 🟦</h3>
         <ul>
             <li><strong>Connexion</strong> — liaison série Bluetooth du téléphone (Web Serial, Chrome sur Android, page en https), les deux appareils en même temps, reconnexion automatique, bouton « Inverser les appareils ». Aucun appareil connecté : recherche continue ; un appareil déjà connecté : l'autre n'est tenté que 15 s puis abandonné (ses tentatives font bugger la liaison). Case « Utiliser cet appareil » par appareil.</li>
@@ -8967,7 +8992,7 @@ function ensureCreditsModal() {
 }
 
 function toggleCreditsModal() {
-    const overlay = ensureCreditsModal();
+    const overlay = ensureCreditsModal(); try { const c = overlay.querySelector('#credits-wr-count'); if (c) { const n = wrSeenCount(); c.textContent = n + (n > 1 ? ' Wrapped vus et mémorisés.' : ' Wrapped vu et mémorisé.'); } } catch (e) {}
     overlay.style.display = (overlay.style.display === 'none' || overlay.style.display === '') ? 'block' : 'none';
 }
 
