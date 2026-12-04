@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.92";
+        const APP_VERSION = "v12.93";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -280,7 +280,7 @@
         #deco-reco .reco-w { font-size: .76rem; color: rgba(255,255,255,.6); }
         #deco-reco .reco-btns { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
         #deco-reco .reco-ic { width: 1em; height: 1em; flex: none; } #deco-reco .reco-k { display: flex; align-items: center; gap: 6px; } #deco-reco .reco-k .reco-ic { color: rgb(var(--rc1)); width: 1.15em; height: 1.15em; filter: drop-shadow(0 0 6px rgba(var(--rc1), .7)); } #deco-reco .reco-again { display: inline-flex; align-items: center; justify-content: center; } #deco-reco .reco-again .reco-ic { width: 18px; height: 18px; }
-        #deco-reco .reco-play { border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 10px 22px; font-weight: 700; font-size: .92rem; cursor: pointer; background: rgba(var(--pb), .30); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: inline-flex; align-items: center; gap: 8px; transition: background .6s, border-color .6s, box-shadow .6s, transform .15s; box-shadow: 0 6px 26px rgba(var(--pb), .38), inset 0 0 0 1px rgba(255,255,255,.06); text-shadow: 0 1px 6px rgba(0,0,0,.35); } #deco-reco .reco-play:hover { background: rgba(var(--pb), .30); box-shadow: 0 8px 32px rgba(var(--pb), .5); }
+        #deco-reco .reco-play { border: 1px solid rgba(var(--pb), .5); border-radius: 999px; padding: 10px 22px; font-weight: 700; font-size: .92rem; cursor: pointer; background: rgba(var(--pb), .22); color: #fff; display: inline-flex; align-items: center; gap: 8px; transition: background .6s, border-color .6s, box-shadow .6s, transform .15s; box-shadow: 0 6px 26px rgba(var(--pb), .38); } #deco-reco .reco-play:hover { background: rgba(var(--pb), .32); box-shadow: 0 8px 32px rgba(var(--pb), .5); }
         #deco-reco .reco-play:hover { transform: translateY(-1px) scale(1.03); } #deco-reco .reco-play:active { transform: scale(.97); }
         #deco-reco .reco-again { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-size: 1.05rem; cursor: pointer; transition: background .2s, transform .4s; }
         #deco-reco .reco-again:hover { background: rgba(255,255,255,.18); transform: rotate(180deg); }
@@ -5681,7 +5681,7 @@ function recoShift(c) { // teinte voisine de la pochette (décalée, plus claire
     return [f(h + 120), f(h), f(h - 120)].map(v => Math.round(v * 255));
 }
 function recoLight(c) { return c.map(v => Math.round(v + (255 - v) * .38)); } // même teinte que la pochette, nettement plus claire
-function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (!x || !x.c1) return; const c = x.c1.map(Math.round); f.style.setProperty('--rc2', c.join(',')); f.style.setProperty('--pb', recoLight(c).join(',')); } catch (e) {} }
+function recoTint() { const f = document.getElementById('deco-reco'); if (!f) return; try { const x = fxColors(); if (!x || !x.c1) return; const c = x.c1.map(Math.round); f.style.setProperty('--rc2', c.join(',')); f.style.setProperty('--pb', c.join(',')); } catch (e) {} }
 setInterval(() => { try { if (decoGet('reco') && !document.hidden) recoTint(); } catch (e) {} }, 2500);
 async function recoNew() {
     if (recoBusy) return; if (typeof currentToken === 'undefined' || !currentToken) { recoRender('msg', 'Connecte-toi à Spotify pour recevoir une recommandation.'); return; }
