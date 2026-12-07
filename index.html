@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.107";
+        const APP_VERSION = "v12.108";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5865,7 +5865,7 @@ function stuNotes(dt, P, frozen) { // notes de musique qui s'échappent des deux
         L.push({ x: sp[0] + (Math.random() - .5) * 40, y: sp[1] - 40, vx: (side ? 1 : -0.4) * (6 + Math.random() * 24), vy: -(48 + Math.random() * 30), t: 0, life: 2.8 + Math.random() * 0.8, ph: Math.random() * 6.28, g: '♪♫♩♬'[Math.floor(Math.random() * 4)], s: 42 + Math.random() * 18.9 }); } } else stuNotes.acc = 0;
     const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
     if (stuConesOn() && P.playing && !frozen) { // cônes d'enceinte : disque de l'image agrandi très légèrement en rythme
-        const base = document.getElementById('deco-studio-img'); if (base && base.naturalWidth) { const nk = base.naturalWidth / 1536, bf4 = P.bf / 4, sf = Math.pow(0.5 + 0.5 * Math.cos(bf4 * 6.2832), 2), sc = 1 + 0.04 * sf;
+        const base = document.getElementById('deco-studio-img'); if (base && base.naturalWidth) { const nk = base.naturalWidth / 1536, bf4 = P.bf / 4, sf = Math.pow(0.5 + 0.5 * Math.cos(bf4 * 6.2832), 2), sc = 1 + 0.065 * sf;
             [[123, 470, 40, 45], [760, 457.5, 32, 35]].forEach(c => { const cx = c[0] * k * dpr, cy = c[1] * k * dpr, rx = c[2] * k * dpr, ry = c[3] * k * dpr; g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g.clip(); g.translate(cx, cy); g.scale(sc, sc); try { g.drawImage(base, (c[0] - c[2]) * nk, (c[1] - c[3]) * nk, 2 * c[2] * nk, 2 * c[3] * nk, -rx, -ry, 2 * rx, 2 * ry); } catch (e) {} g.restore(); }); }
     }
     if (!L.length) return;
