@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.98";
+        const APP_VERSION = "v12.99";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5761,7 +5761,7 @@ function stuSetMode(v) { try { localStorage.setItem('studioColorMode', v === 'po
 function stuSetScreen(on) { try { localStorage.setItem('studioScreenAnim', on ? 'true' : 'false'); } catch (e) {} stuSync(); }
 function stuRgbHue(c) { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.05) return null; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return (h + 360) % 360; }
 
-const STU_QUAD = [[367.3, 387.3], [620, 392.3], [620, 519.3], [367.3, 521.7]]; // coins de l'écran (image 1536×1024) : haut-gauche, haut-droit, bas-droit, bas-gauche
+const STU_QUAD = [[366, 386], [621, 391.5], [621, 505.5], [366, 514]]; // coins de l'écran (image 1536×1024) : haut-gauche, haut-droit, bas-droit, bas-gauche
 let stuPlacedW = 0;
 function stuPlaceScreen() { // applique la perspective de l'image (écran en biais) au canvas
     const f = document.getElementById('deco-studio'), cv = document.getElementById('deco-studio-scr'); if (!f || !cv) return; const W = f.clientWidth; if (!W || W === stuPlacedW) return; stuPlacedW = W;
