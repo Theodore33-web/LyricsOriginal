@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.94";
+        const APP_VERSION = "v12.95";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1805,7 +1805,7 @@
             <canvas id="const-fx"></canvas>
             <div id="lyrics-content">Lancez une musique sur Spotify...</div>
         </div>
-        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"><img id="deco-studio-neon" alt="" aria-hidden="true" onload="this.classList.add('ok')" onerror="this.classList.remove('ok')"><canvas id="deco-studio-scr" aria-hidden="true"></canvas></div>
+        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"><img id="deco-studio-neon" alt="" aria-hidden="true" onload="stuNeonOk()" onerror="stuNeonFail()"><canvas id="deco-studio-scr" aria-hidden="true"></canvas></div>
         <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" scrolling="no" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
         <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" style="opacity: 0; transition: opacity 0.6s ease;"></div>
         </div>
@@ -1904,12 +1904,20 @@
         <option value="pochette">Couleur de la pochette</option>
     </select>
 </div>
+<div id="studio-neon-status" style="font-size: 0.72rem; color: var(--text-grey); width: 100%; margin-top: -4px;"></div>
 <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
     <span style="font-size: 0.85rem; color: var(--text-grey);">🖥️ Écran du studio animé (pistes audio qui bougent)</span>
     <label class="switch">
         <input type="checkbox" id="studio-screen-toggle" onchange="stuSetScreen(this.checked)" checked>
         <span class="slider"></span>
     </label>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px;">
+    <span style="font-size: 0.85rem; color: var(--text-grey);">🖥️ Style de l'écran du studio</span>
+    <select id="studio-screen-style" onchange="stuSetScreenStyle(this.value)" style="background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 10px; font-size: 0.82rem;">
+        <option value="v1">V1 · Pistes audio</option>
+        <option value="v2">V2 · Égaliseur + paroles</option>
+    </select>
 </div>
 <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
     <span style="font-size: 0.85rem; color: var(--text-grey);">🎮 Envoyer les données au jeu GDevelop : paroles synchronisées en JSON, en temps réel</span>
@@ -5750,6 +5758,53 @@ function stuScreenOn() { try { return localStorage.getItem('studioScreenAnim') !
 function stuSetMode(v) { try { localStorage.setItem('studioColorMode', v === 'pochette' ? 'pochette' : 'rgb'); } catch (e) {} stuSync(); }
 function stuSetScreen(on) { try { localStorage.setItem('studioScreenAnim', on ? 'true' : 'false'); } catch (e) {} stuSync(); }
 function stuRgbHue(c) { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.05) return null; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return (h + 360) % 360; }
+
+function stuScreenStyle() { try { return localStorage.getItem('studioScreenStyle') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } }
+function stuSetScreenStyle(v) { try { localStorage.setItem('studioScreenStyle', v === 'v2' ? 'v2' : 'v1'); } catch (e) {} stuSync(); }
+let stuNeonTried = false, stuNeonSrc = '';
+function stuStatus(t) { const el = document.getElementById('studio-neon-status'); if (el) el.textContent = t; }
+function stuNeonOk() { const n = document.getElementById('deco-studio-neon'); if (n) n.classList.add('ok'); stuStatus(stuNeonSrc === 'gen' ? 'Néons : calque généré automatiquement depuis l’image ✓' : 'Néons : calque decor-studio-neon.png chargé ✓'); }
+function stuNeonFail() {
+    const n = document.getElementById('deco-studio-neon'); if (n) n.classList.remove('ok');
+    if (stuNeonTried) { stuStatus('Néons : impossible de créer le calque (image du décor illisible).'); return; } stuNeonTried = true;
+    stuStatus('Néons : decor-studio-neon.png introuvable, je le génère depuis l’image…');
+    const base = document.getElementById('deco-studio-img'), run = () => stuBuildLayer(ok => { if (!ok) stuStatus('Néons : impossible de générer le calque (image non lisible par le navigateur).'); });
+    if (base && base.complete && base.naturalWidth) run(); else if (base) base.addEventListener('load', run, { once: true });
+}
+function stuBuildLayer(cb) { // calque néon recalculé dans le navigateur (même règle que decor-studio-neon.png)
+    const base = document.getElementById('deco-studio-img'), neon = document.getElementById('deco-studio-neon'); if (!base || !base.naturalWidth || !neon) return cb(false);
+    try {
+        const W = base.naturalWidth, H = base.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(base, 0, 0);
+        const im = g.getImageData(0, 0, W, H), d = im.data, sx = W / 1536, sy = H / 1024, X = [[0, 0, 175, 320], [198, 328, 638, 562], [1362, 150, 1512, 410], [1322, 772, 1396, 842]].map(r => [r[0] * sx, r[1] * sy, r[2] * sx, r[3] * sy]);
+        const ss = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4, r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dd = mx - mn; let a = 0;
+            if (dd > 0.01 && mx === gg) { const h = ((b - r) / dd + 2) * 60, sat = dd / mx; a = ss(h, 80, 100) * (1 - ss(h, 150, 175)) * ss(sat, .35, .6) * ss(mx, .45, .75); }
+            if (a > 0) for (let k = 0; k < 4; k++) if (x >= X[k][0] && x < X[k][2] && y >= X[k][1] && y < X[k][3]) { a = 0; break; }
+            d[i + 3] = Math.round(a * 255);
+        }
+        g.putImageData(im, 0, 0); c.toBlob(bl => { if (!bl) return cb(false); stuNeonSrc = 'gen'; neon.src = URL.createObjectURL(bl); cb(true); });
+    } catch (e) { cb(false); }
+}
+function stuDrawScreen2(cv, P) { // V2 : titre, parole du moment, égaliseur et barre de progression
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(2, Math.round(cv.clientWidth * dpr)), H = Math.max(2, Math.round(cv.clientHeight * dpr));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d1a1a'); bg.addColorStop(1, '#081412'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const play = P.playing; let prog = 0, ms = 0; try { ms = currentProgressMs; prog = trackDurationMs > 0 ? ms / trackDurationMs : 0; } catch (e) {}
+    const tEl = document.getElementById('track-title'), aEl = document.getElementById('track-artist'); let tt = ((tEl && tEl.textContent) || '').trim(), at = ((aEl && aEl.textContent) || '').trim(); if (!tt || tt === 'Aucune lecture') { tt = 'Lyrics Original'; at = ''; }
+    let lyr = ''; try { const sec = ms / 1000; for (let i = 0; i < currentLyrics.length; i++) { if (currentLyrics[i].time <= sec) lyr = currentLyrics[i].text; else break; } } catch (e) {}
+    const fs = H * 0.085; g.textBaseline = 'middle'; g.fillStyle = '#eafff2'; g.font = '700 ' + fs + 'px Inter, system-ui, sans-serif';
+    const clip = (txt, w) => { while (txt.length > 2 && g.measureText(txt).width > w) txt = txt.slice(0, -2); return txt; };
+    const head = at ? tt + ' · ' + at : tt; g.fillText(g.measureText(head).width > W * 0.92 ? clip(head, W * 0.9) + '…' : head, W * 0.04, H * 0.1);
+    if (lyr) { g.fillStyle = '#7dffb0'; g.font = '600 ' + (H * 0.1) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'center'; const words = lyr.split(' '), ln = []; let cur = ''; words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > W * 0.9 && cur) { ln.push(cur); cur = w; } else cur = t; }); ln.push(cur); ln.slice(0, 2).forEach((l, i) => g.fillText(l, W / 2, H * (0.3 + i * 0.13))); g.textAlign = 'left'; }
+    const n = 28, bw = W * 0.92 / n, base = H * 0.86, top = H * 0.5;
+    for (let i = 0; i < n; i++) {
+        const e = play ? (0.35 + 0.65 * Math.abs(Math.sin(P.t * 3.1 + i * 0.7) * Math.cos(P.t * 1.7 + i * 0.31))) * (0.7 + 0.3 * P.soft) : 0.12 + 0.05 * Math.sin(P.t + i);
+        const h = (base - top) * e, x = W * 0.04 + i * bw; g.fillStyle = 'rgba(34,255,122,' + (0.55 + 0.4 * e).toFixed(2) + ')'; g.fillRect(x, base - h, bw * 0.68, h);
+    }
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(W * 0.04, H * 0.92, W * 0.92, H * 0.03); g.fillStyle = '#22ff7a'; g.fillRect(W * 0.04, H * 0.92, W * 0.92 * Math.max(0, Math.min(1, prog)), H * 0.03);
+}
 function stuDrawScreen(cv, P) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(2, Math.round(cv.clientWidth * dpr)), H = Math.max(2, Math.round(cv.clientHeight * dpr));
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -5783,13 +5838,14 @@ function stuFrame(ts) {
         else { let h = null; try { const C = fxColors(); h = stuRgbHue(C.c1); if (h === null) h = stuRgbHue(C.c2); } catch (e) {} if (h === null) h = STU_BASE_HUE; stuHueTarget = h - STU_BASE_HUE; let d = ((stuHueTarget - stuHue + 540) % 360) - 180; stuHue = (stuHue + d * Math.min(1, dt * 3) + 360) % 360; deg = stuHue; }
         const br = 1 + 0.28 * (frozen ? 0 : P.soft); neon.style.filter = 'hue-rotate(' + deg.toFixed(1) + 'deg) brightness(' + br.toFixed(3) + ')';
     }
-    const cv = document.getElementById('deco-studio-scr'); if (cv && cv.classList.contains('on') && ts - stuScrLast > 60) { stuScrLast = ts; try { stuDrawScreen(cv, P); } catch (e) {} }
+    const cv = document.getElementById('deco-studio-scr'); if (cv && cv.classList.contains('on') && ts - stuScrLast > 60) { stuScrLast = ts; try { (stuScreenStyle() === 'v2' ? stuDrawScreen2 : stuDrawScreen)(cv, P); } catch (e) {} }
 }
 function stuSync() {
     const f = document.getElementById('deco-studio'), sel = document.getElementById('studio-color-mode'), tg = document.getElementById('studio-screen-toggle'), cv = document.getElementById('deco-studio-scr'), neon = document.getElementById('deco-studio-neon');
     if (sel && sel.value !== stuMode()) sel.value = stuMode(); if (tg && tg.checked !== stuScreenOn()) tg.checked = stuScreenOn();
     const on = !!f && f.classList.contains('on');
-    if (on && neon && !neon.getAttribute('src')) neon.src = 'decor-studio-neon.png';
+    if (on && neon && !neon.getAttribute('src')) { stuNeonSrc = 'file'; neon.src = 'decor-studio-neon.png'; }
+    const ss2 = document.getElementById('studio-screen-style'); if (ss2 && ss2.value !== stuScreenStyle()) ss2.value = stuScreenStyle();
     if (cv) cv.classList.toggle('on', on && stuScreenOn());
     if (on && !stuRaf) stuRaf = requestAnimationFrame(stuFrame);
 }
