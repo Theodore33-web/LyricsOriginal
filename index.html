@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.102";
+        const APP_VERSION = "v12.105";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -267,6 +267,18 @@
         body.xmas #xmas-hat.show { display: block; }
         .deco-frame img { display: block; width: 100%; height: auto; }
         /* Encadré Recommandation : même univers que la scénographie (reflets aux couleurs de la pochette) en style épuré */
+        /* Fiche artiste dans la recherche */
+        .artist-card { margin: 4px 0 10px; padding: 12px; border-radius: var(--ui-radius, 14px); background: rgba(255,255,255,0.05); border: 1px solid var(--ui-line, rgba(255,255,255,0.12)); text-align: left; }
+        .artist-card .ac-head { display: flex; gap: 12px; align-items: center; }
+        .artist-card .ac-photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #222; flex: none; }
+        .artist-card .ac-name { font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
+        .artist-card .ac-meta { font-size: 0.78rem; color: var(--text-grey); margin-top: 3px; }
+        .artist-card .ac-pop { height: 4px; border-radius: 4px; background: rgba(255,255,255,0.12); margin-top: 8px; overflow: hidden; }
+        .artist-card .ac-pop > i { display: block; height: 100%; background: var(--spotify-green); border-radius: 4px; }
+        .artist-card .ac-bio { margin: 10px 0 0; font-size: 0.82rem; line-height: 1.45; color: #d8d8d8; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+        .artist-card .ac-bio.open { display: block; }
+        .artist-card .ac-links { display: flex; gap: 14px; margin-top: 8px; font-size: 0.75rem; flex-wrap: wrap; }
+        .artist-card .ac-links a, .artist-card .ac-links button { color: var(--spotify-green); background: none; border: 0; padding: 0; cursor: pointer; font: inherit; text-decoration: none; }
         /* Studio vivant : calque néon recoloré en direct (RGB ou couleur de la pochette) + écran animé */
         #deco-studio #deco-studio-neon { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; will-change: filter; }
         #deco-studio #deco-studio-neon.ok { opacity: 1; }
@@ -290,8 +302,8 @@
         #deco-reco .reco-ic { width: 1em; height: 1em; flex: none; } #deco-reco .reco-k { display: flex; align-items: center; gap: 6px; } #deco-reco .reco-k .reco-ic { color: rgb(var(--rc1)); width: 1.15em; height: 1.15em; filter: drop-shadow(0 0 6px rgba(var(--rc1), .7)); } #deco-reco .reco-again { display: inline-flex; align-items: center; justify-content: center; } #deco-reco .reco-again .reco-ic { width: 18px; height: 18px; }
         #deco-reco .reco-play { border: 1px solid rgba(var(--pb), .5); border-radius: 999px; padding: 10px 22px; font-weight: 700; font-size: .92rem; cursor: pointer; background: rgba(var(--pb), .22); color: #fff; display: inline-flex; align-items: center; gap: 8px; transition: background .6s, border-color .6s, box-shadow .6s, transform .15s; box-shadow: 0 6px 26px rgba(var(--pb), .38); } #deco-reco .reco-play:hover { background: rgba(var(--pb), .32); box-shadow: 0 8px 32px rgba(var(--pb), .5); }
         #deco-reco .reco-play:hover { transform: translateY(-1px) scale(1.03); } #deco-reco .reco-play:active { transform: scale(.97); }
-        #deco-reco .reco-again { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-size: 1.05rem; cursor: pointer; transition: background .2s, transform .4s; }
-        #deco-reco .reco-again:hover { background: rgba(255,255,255,.18); transform: rotate(180deg); }
+        #deco-reco .reco-again { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(var(--pb), .5); background: rgba(var(--pb), .22); color: #fff; cursor: pointer; transition: background .6s, border-color .6s, box-shadow .6s, transform .4s; box-shadow: 0 6px 26px rgba(var(--pb), .38); padding: 0; }
+        #deco-reco .reco-again:hover { background: rgba(var(--pb), .32); box-shadow: 0 8px 32px rgba(var(--pb), .5); transform: rotate(180deg); }
         #deco-reco .reco-msg { display: flex; align-items: center; gap: 12px; color: var(--text-grey); font-size: .92rem; min-height: 60px; }
         #deco-reco .reco-dots { display: inline-flex; gap: 5px; } #deco-reco .reco-dots i { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .4; animation: recoDot 1s ease-in-out infinite; } #deco-reco .reco-dots i:nth-child(2) { animation-delay: .15s; } #deco-reco .reco-dots i:nth-child(3) { animation-delay: .3s; }
         @keyframes recoDot { 50% { transform: translateY(-5px); opacity: 1; } }
@@ -1911,6 +1923,13 @@
     <span style="font-size: 0.85rem; color: var(--text-grey);">🎵 Notes de musique sortant des enceintes</span>
     <label class="switch">
         <input type="checkbox" id="studio-notes-toggle" onchange="stuSetNotes(this.checked)" checked>
+        <span class="slider"></span>
+    </label>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <span style="font-size: 0.85rem; color: var(--text-grey);">🔊 Cônes d'enceinte qui vibrent en rythme</span>
+    <label class="switch">
+        <input type="checkbox" id="studio-cones-toggle" onchange="stuSetCones(this.checked)" checked>
         <span class="slider"></span>
     </label>
 </div>
@@ -3571,7 +3590,7 @@ const clientId = "91d4165085fd4ed3bd281f16667d64bc";
             if (!query || !currentToken) return;
 
             try {
-                const response = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=track&limit=5`, {
+                const response = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(query)}&type=${texteparolesActive ? 'track' : 'track,artist'}&limit=5`, {
                     headers: { 'Authorization': 'Bearer ' + currentToken }
                 });
                 const data = await response.json();
@@ -3605,6 +3624,7 @@ const clientId = "91d4165085fd4ed3bd281f16667d64bc";
                 } else {
                     resultsContainer.innerHTML = "<p style='font-size:0.9rem; color:var(--text-grey); margin:5px;'>Aucun résultat sur Spotify.</p>";
                 }
+                if (!texteparolesActive) { try { artistCardRender(resultsContainer, query, data.artists); } catch (e) { console.error(e); } }
             } catch (e) { console.error(e); }
         }
 
@@ -5760,6 +5780,44 @@ function ambPulse() {
     return { t, bpm, bf, soft, playing };
 }
 
+// ===== Fiche artiste (recherche) : infos Spotify + biographie Wikipédia =====
+const artBioCache = {};
+function artNorm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function artFmt(n) { if (typeof n !== 'number') return ''; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',') + ' M'; if (n >= 1e3) return Math.round(n / 1e3) + ' k'; return String(n); }
+async function artBio(name) {
+    const key = artNorm(name); if (key in artBioCache) return artBioCache[key];
+    let out = null;
+    try {
+        const u = 'https://fr.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(name + ' chanteur OR groupe OR musicien OR rappeur OR chanteuse') + '&gsrlimit=4&prop=extracts&exintro=1&explaintext=1&exsentences=4&redirects=1&format=json&origin=*';
+        const r = await fetch(u); const j = await r.json(), pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+        const p = pages.find(x => x.extract && (artNorm(x.title).includes(key) || key.includes(artNorm(x.title))));
+        if (p) out = { text: p.extract.trim(), url: 'https://fr.wikipedia.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_')) };
+    } catch (e) {}
+    artBioCache[key] = out; return out;
+}
+function artistCardRender(container, query, artists) {
+    const q = artNorm(query), items = (artists && artists.items) || [];
+    const a = items.find(x => x && x.name && (q.includes(artNorm(x.name)) || (q.length >= 3 && artNorm(x.name).startsWith(q)))); if (!a) return;
+    const card = document.createElement('div'); card.className = 'artist-card';
+    const img = (a.images && a.images.length) ? a.images[Math.min(1, a.images.length - 1)].url : '';
+    const meta = []; const fol = a.followers && artFmt(a.followers.total); if (fol) meta.push(fol + ' d’abonnés'); if (a.genres && a.genres.length) meta.push(a.genres.slice(0, 3).join(', '));
+    const head = document.createElement('div'); head.className = 'ac-head';
+    if (img) { const im = document.createElement('img'); im.className = 'ac-photo'; im.alt = ''; im.src = img; head.appendChild(im); }
+    const info = document.createElement('div'); info.style.minWidth = '0'; const nm = document.createElement('div'); nm.className = 'ac-name'; nm.textContent = a.name; info.appendChild(nm);
+    if (meta.length) { const m = document.createElement('div'); m.className = 'ac-meta'; m.textContent = meta.join(' · '); info.appendChild(m); }
+    if (typeof a.popularity === 'number') { const pp = document.createElement('div'); pp.className = 'ac-meta'; pp.textContent = 'Popularité ' + a.popularity + '/100'; info.appendChild(pp); const bar = document.createElement('div'); bar.className = 'ac-pop'; bar.innerHTML = '<i style="width:' + Math.max(2, Math.min(100, a.popularity)) + '%"></i>'; info.appendChild(bar); }
+    head.appendChild(info); card.appendChild(head);
+    const bio = document.createElement('p'); bio.className = 'ac-bio'; bio.textContent = 'Chargement de la biographie…'; card.appendChild(bio);
+    const links = document.createElement('div'); links.className = 'ac-links'; card.appendChild(links);
+    if (a.external_urls && a.external_urls.spotify) { const l = document.createElement('a'); l.href = a.external_urls.spotify; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Ouvrir sur Spotify'; links.appendChild(l); }
+    container.insertBefore(card, container.firstChild);
+    artBio(a.name).then(b => {
+        if (!b) { bio.textContent = 'Pas de biographie trouvée pour cet artiste.'; return; }
+        bio.textContent = b.text; const more = document.createElement('button'); more.type = 'button'; more.textContent = 'Lire la suite'; more.onclick = () => { const o = bio.classList.toggle('open'); more.textContent = o ? 'Réduire' : 'Lire la suite'; }; links.appendChild(more);
+        const w = document.createElement('a'); w.href = b.url; w.target = '_blank'; w.rel = 'noopener'; w.textContent = 'Source : Wikipédia'; links.appendChild(w);
+    });
+}
+
 // ===== Studio vivant : néons recolorés en direct (calque decor-studio-neon.png) + écran animé =====
 const STU_BASE_HUE = 143; // teinte du vert d'origine des néons
 let stuRaf = 0, stuLast = 0, stuScrLast = 0, stuHue = 0, stuHueTarget = 0;
@@ -5779,6 +5837,8 @@ function stuPlaceScreen() { // applique la perspective de l'image (écran en bia
     const H = new Array(8); for (let i = 7; i >= 0; i--) { let sum = B[i]; for (let c = i + 1; c < 8; c++) sum -= A[i][c] * H[c]; H[i] = sum / A[i][i]; }
     cv.style.transform = 'matrix3d(' + [H[0], H[3], 0, H[6], H[1], H[4], 0, H[7], 0, 0, 1, 0, H[2], H[5], 0, 1].join(',') + ')';
 }
+function stuConesOn() { try { return localStorage.getItem('studioCones') !== 'false'; } catch (e) { return true; } }
+function stuSetCones(on) { try { localStorage.setItem('studioCones', on ? 'true' : 'false'); } catch (e) {} const cv = document.getElementById('deco-studio-fx'); if (!on && cv && !(stuNotes.list || []).length) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); }
 function stuNotesOn() { try { return localStorage.getItem('studioNotes') !== 'false'; } catch (e) { return true; } }
 function stuSetNotes(on) { try { localStorage.setItem('studioNotes', on ? 'true' : 'false'); } catch (e) {} const cv = document.getElementById('deco-studio-fx'); if (!on && cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); stuNotes.list = []; }
 function stuNotes(dt, P, frozen) { // notes de musique qui s'échappent des deux enceintes (seulement quand la musique joue)
@@ -5787,8 +5847,13 @@ function stuNotes(dt, P, frozen) { // notes de musique qui s'échappent des deux
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const L = stuNotes.list || (stuNotes.list = []), on = stuNotesOn() && P.playing && !frozen, k = W0 / 1536;
     if (on) { stuNotes.acc = (stuNotes.acc || 0) + dt; const gap = 0.5; while (stuNotes.acc > gap) { stuNotes.acc -= gap; const side = (stuNotes.side = !stuNotes.side) ? 0 : 1, sp = side ? [748, 452] : [118, 466];
-        L.push({ x: sp[0] + (Math.random() - .5) * 40, y: sp[1] - 40, vx: (side ? 1 : -0.4) * (6 + Math.random() * 24), vy: -(48 + Math.random() * 30), t: 0, life: 2.8 + Math.random() * 0.8, ph: Math.random() * 6.28, g: '♪♫♩♬'[Math.floor(Math.random() * 4)], s: 40 + Math.random() * 18 }); } } else stuNotes.acc = 0;
-    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); if (!L.length) return;
+        L.push({ x: sp[0] + (Math.random() - .5) * 40, y: sp[1] - 40, vx: (side ? 1 : -0.4) * (6 + Math.random() * 24), vy: -(48 + Math.random() * 30), t: 0, life: 2.8 + Math.random() * 0.8, ph: Math.random() * 6.28, g: '♪♫♩♬'[Math.floor(Math.random() * 4)], s: 42 + Math.random() * 18.9 }); } } else stuNotes.acc = 0;
+    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+    if (stuConesOn() && P.playing && !frozen) { // cônes d'enceinte : disque de l'image agrandi très légèrement en rythme
+        const base = document.getElementById('deco-studio-img'); if (base && base.naturalWidth) { const nk = base.naturalWidth / 1536, sc = 1 + 0.09 * P.soft;
+            [[123, 470, 40, 45], [760, 457.5, 32, 35]].forEach(c => { const cx = c[0] * k * dpr, cy = c[1] * k * dpr, rx = c[2] * k * dpr, ry = c[3] * k * dpr; g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g.clip(); g.translate(cx, cy); g.scale(sc, sc); try { g.drawImage(base, (c[0] - c[2]) * nk, (c[1] - c[3]) * nk, 2 * c[2] * nk, 2 * c[3] * nk, -rx, -ry, 2 * rx, 2 * ry); } catch (e) {} g.restore(); g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,240,150,' + (0.5 * P.soft).toFixed(3) + ')'; g.lineWidth = 2.5 * k * dpr * 2; g.beginPath(); g.ellipse(cx, cy, rx * (0.55 + 0.45 * P.soft), ry * (0.55 + 0.45 * P.soft), 0, 0, 6.2832); g.stroke(); g.restore(); }); }
+    }
+    if (!L.length) return;
     const col = (stuTintCol && stuTintCol.length ? stuTintCol : [34, 255, 122]).map(v => Math.min(255, Math.round(v + (255 - v) * .35))).join(',');
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = L.length - 1; i >= 0; i--) { const n = L[i]; n.t += dt * (on ? 1 : 1.8); if (n.t >= n.life) { L.splice(i, 1); continue; } n.x += n.vx * dt; n.y += n.vy * dt;
@@ -5889,7 +5954,7 @@ function stuFrame(ts) {
 }
 function stuSync() {
     const f = document.getElementById('deco-studio'), sel = document.getElementById('studio-color-mode'), tg = document.getElementById('studio-screen-toggle'), cv = document.getElementById('deco-studio-scr'), neon = document.getElementById('deco-studio-neon');
-    if (sel && sel.value !== stuMode()) sel.value = stuMode(); if (tg && tg.checked !== stuScreenOn()) tg.checked = stuScreenOn(); const nt = document.getElementById('studio-notes-toggle'); if (nt && nt.checked !== stuNotesOn()) nt.checked = stuNotesOn();
+    if (sel && sel.value !== stuMode()) sel.value = stuMode(); if (tg && tg.checked !== stuScreenOn()) tg.checked = stuScreenOn(); const ct = document.getElementById('studio-cones-toggle'); if (ct && ct.checked !== stuConesOn()) ct.checked = stuConesOn(); const nt = document.getElementById('studio-notes-toggle'); if (nt && nt.checked !== stuNotesOn()) nt.checked = stuNotesOn();
     const on = !!f && f.classList.contains('on');
     if (on && neon && !neon.getAttribute('src')) { stuNeonSrc = 'file'; neon.src = 'decor-studio-neon.png'; }
     const ss2 = document.getElementById('studio-screen-style'); if (ss2 && ss2.value !== stuScreenStyle()) ss2.value = stuScreenStyle();
@@ -9033,6 +9098,11 @@ function ensureCreditsModal() {
             <li><strong>Blind test express 🎯</strong> — devine le titre à partir de la pochette seule.</li>
             <li><strong>Quiz musical 🧠</strong> — questions basées sur le son en cours.</li>
             <li><strong>Mini-jeu rythme 🕹️</strong> et <strong>DJ (Gemini)</strong> — annonces et anecdotes DJ générées, petit son joué automatiquement.</li>
+        </ul>
+
+        <h3>🎤 Fiche artiste</h3>
+        <ul>
+            <li><strong>Dans la recherche</strong> — quand ta recherche contient un nom d'artiste, une fiche apparaît au-dessus des titres : photo, abonnés, genres, popularité (données Spotify) et courte biographie en français (Wikipédia, avec lien « Lire la suite »).</li>
         </ul>
 
         <h3>🎙️ Studio vivant</h3>
