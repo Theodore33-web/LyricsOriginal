@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.97";
+        const APP_VERSION = "v12.98";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -272,7 +272,7 @@
         #deco-studio #deco-studio-neon.ok { opacity: 1; }
         #deco-studio #deco-studio-tint { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; display: none; will-change: filter; }
         #deco-studio.stu-poch #deco-studio-tint { display: block; } #deco-studio.stu-poch #deco-studio-neon.ok { opacity: 0; } #deco-studio.stu-poch.stu-hold #deco-studio-neon.ok { opacity: 0; }
-        #deco-studio #deco-studio-scr { position: absolute; left: 23.76%; top: 37.8%; width: 16.73%; height: 13.5%; pointer-events: none; transform-origin: 0 0; transform: rotate(1.1deg); display: none; }
+        #deco-studio #deco-studio-scr { position: absolute; left: 0; top: 0; width: 440px; height: 240px; pointer-events: none; transform-origin: 0 0; display: none; }
         #deco-studio #deco-studio-scr.on { display: block; }
         #deco-reco { --pb: 255,255,255; --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
         #deco-reco .reco-bg { position: absolute; inset: -30%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 18% 32%, rgba(var(--rc1), .40), transparent 46%), radial-gradient(circle at 82% 72%, rgba(var(--rc2), .34), transparent 50%); filter: blur(26px); animation: recoDrift 18s ease-in-out infinite alternate; transition: opacity .6s; }
@@ -5761,6 +5761,16 @@ function stuSetMode(v) { try { localStorage.setItem('studioColorMode', v === 'po
 function stuSetScreen(on) { try { localStorage.setItem('studioScreenAnim', on ? 'true' : 'false'); } catch (e) {} stuSync(); }
 function stuRgbHue(c) { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.05) return null; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return (h + 360) % 360; }
 
+const STU_QUAD = [[367.3, 387.3], [620, 392.3], [620, 519.3], [367.3, 521.7]]; // coins de l'écran (image 1536×1024) : haut-gauche, haut-droit, bas-droit, bas-gauche
+let stuPlacedW = 0;
+function stuPlaceScreen() { // applique la perspective de l'image (écran en biais) au canvas
+    const f = document.getElementById('deco-studio'), cv = document.getElementById('deco-studio-scr'); if (!f || !cv) return; const W = f.clientWidth; if (!W || W === stuPlacedW) return; stuPlacedW = W;
+    const k = W / 1536, w = cv.offsetWidth || 440, h = cv.offsetHeight || 240, src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], B = [];
+    STU_QUAD.forEach((q, i) => { const x = src[i][0], y = src[i][1], u = q[0] * k, v = q[1] * k; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); });
+    for (let i = 0; i < 8; i++) { let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]]; for (let r = i + 1; r < 8; r++) { const t = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= t * A[i][c]; B[r] -= t * B[i]; } }
+    const H = new Array(8); for (let i = 7; i >= 0; i--) { let sum = B[i]; for (let c = i + 1; c < 8; c++) sum -= A[i][c] * H[c]; H[i] = sum / A[i][i]; }
+    cv.style.transform = 'matrix3d(' + [H[0], H[3], 0, H[6], H[1], H[4], 0, H[7], 0, 0, 1, 0, H[2], H[5], 0, 1].join(',') + ')';
+}
 function stuScreenStyle() { try { return localStorage.getItem('studioScreenStyle') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } }
 function stuSetScreenStyle(v) { try { localStorage.setItem('studioScreenStyle', v === 'v2' ? 'v2' : 'v1'); } catch (e) {} stuSync(); }
 let stuNeonTried = false, stuNeonSrc = '', stuTintCol = null, stuTintKey = '';
@@ -5848,6 +5858,7 @@ function stuFrame(ts) {
         const key = stuTintCol.map(Math.round).join(','); if (key !== stuTintKey && neon.naturalWidth) { stuTintKey = key; const g = tint.getContext('2d'), w = tint.width, h = tint.height; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.drawImage(neon, 0, 0, w, h); g.globalCompositeOperation = 'color'; g.fillStyle = 'rgb(' + key + ')'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(neon, 0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
         tint.style.filter = '';
     }
+    try { stuPlaceScreen(); } catch (e) {}
     const cv = document.getElementById('deco-studio-scr'); if (cv && cv.classList.contains('on') && ts - stuScrLast > 60) { stuScrLast = ts; try { (stuScreenStyle() === 'v2' ? stuDrawScreen2 : stuDrawScreen)(cv, P); } catch (e) {} }
 }
 function stuSync() {
