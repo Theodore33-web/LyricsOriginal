@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.100";
+        const APP_VERSION = "v12.102";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -272,6 +272,7 @@
         #deco-studio #deco-studio-neon.ok { opacity: 1; }
         #deco-studio #deco-studio-tint { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; display: none; will-change: filter; }
         #deco-studio.stu-poch #deco-studio-tint { display: block; } #deco-studio.stu-poch #deco-studio-neon.ok { opacity: 0; } #deco-studio.stu-poch.stu-hold #deco-studio-neon.ok { opacity: 0; }
+        #deco-studio #deco-studio-fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
         #deco-studio #deco-studio-scr { position: absolute; left: 0; top: 0; width: 440px; height: 240px; pointer-events: none; transform-origin: 0 0; display: none; }
         #deco-studio #deco-studio-scr.on { display: block; }
         #deco-reco { --pb: 255,255,255; --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
@@ -1807,7 +1808,7 @@
             <canvas id="const-fx"></canvas>
             <div id="lyrics-content">Lancez une musique sur Spotify...</div>
         </div>
-        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"><img id="deco-studio-neon" alt="" aria-hidden="true" onload="stuNeonOk()" onerror="stuNeonFail()"><canvas id="deco-studio-tint" aria-hidden="true" width="768" height="512"></canvas><canvas id="deco-studio-scr" aria-hidden="true"></canvas></div>
+        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"><img id="deco-studio-neon" alt="" aria-hidden="true" onload="stuNeonOk()" onerror="stuNeonFail()"><canvas id="deco-studio-tint" aria-hidden="true" width="768" height="512"></canvas><canvas id="deco-studio-scr" aria-hidden="true"></canvas><canvas id="deco-studio-fx" aria-hidden="true"></canvas></div>
         <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" scrolling="no" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
         <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" style="opacity: 0; transition: opacity 0.6s ease;"></div>
         </div>
@@ -1905,6 +1906,13 @@
         <option value="rgb">RGB (défilement des couleurs)</option>
         <option value="pochette">Couleur de la pochette</option>
     </select>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <span style="font-size: 0.85rem; color: var(--text-grey);">🎵 Notes de musique sortant des enceintes</span>
+    <label class="switch">
+        <input type="checkbox" id="studio-notes-toggle" onchange="stuSetNotes(this.checked)" checked>
+        <span class="slider"></span>
+    </label>
 </div>
 <div id="studio-neon-status" style="font-size: 0.72rem; color: var(--text-grey); width: 100%; margin-top: -4px;"></div>
 <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
@@ -5771,6 +5779,23 @@ function stuPlaceScreen() { // applique la perspective de l'image (écran en bia
     const H = new Array(8); for (let i = 7; i >= 0; i--) { let sum = B[i]; for (let c = i + 1; c < 8; c++) sum -= A[i][c] * H[c]; H[i] = sum / A[i][i]; }
     cv.style.transform = 'matrix3d(' + [H[0], H[3], 0, H[6], H[1], H[4], 0, H[7], 0, 0, 1, 0, H[2], H[5], 0, 1].join(',') + ')';
 }
+function stuNotesOn() { try { return localStorage.getItem('studioNotes') !== 'false'; } catch (e) { return true; } }
+function stuSetNotes(on) { try { localStorage.setItem('studioNotes', on ? 'true' : 'false'); } catch (e) {} const cv = document.getElementById('deco-studio-fx'); if (!on && cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); stuNotes.list = []; }
+function stuNotes(dt, P, frozen) { // notes de musique qui s'échappent des deux enceintes (seulement quand la musique joue)
+    const cv = document.getElementById('deco-studio-fx'), f = document.getElementById('deco-studio'); if (!cv || !f) return;
+    const W0 = f.clientWidth, H0 = f.clientHeight; if (!W0 || !H0) return; const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(W0 * dpr), H = Math.round(H0 * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const L = stuNotes.list || (stuNotes.list = []), on = stuNotesOn() && P.playing && !frozen, k = W0 / 1536;
+    if (on) { stuNotes.acc = (stuNotes.acc || 0) + dt; const gap = 0.5; while (stuNotes.acc > gap) { stuNotes.acc -= gap; const side = (stuNotes.side = !stuNotes.side) ? 0 : 1, sp = side ? [748, 452] : [118, 466];
+        L.push({ x: sp[0] + (Math.random() - .5) * 40, y: sp[1] - 40, vx: (side ? 1 : -0.4) * (6 + Math.random() * 24), vy: -(48 + Math.random() * 30), t: 0, life: 2.8 + Math.random() * 0.8, ph: Math.random() * 6.28, g: '♪♫♩♬'[Math.floor(Math.random() * 4)], s: 40 + Math.random() * 18 }); } } else stuNotes.acc = 0;
+    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); if (!L.length) return;
+    const col = (stuTintCol && stuTintCol.length ? stuTintCol : [34, 255, 122]).map(v => Math.min(255, Math.round(v + (255 - v) * .35))).join(',');
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = L.length - 1; i >= 0; i--) { const n = L[i]; n.t += dt * (on ? 1 : 1.8); if (n.t >= n.life) { L.splice(i, 1); continue; } n.x += n.vx * dt; n.y += n.vy * dt;
+        const u = n.t / n.life, a = Math.min(1, u * 6) * (1 - u) * 0.95, sx = (n.x + Math.sin(n.t * 2.2 + n.ph) * 14) * k * dpr, sy = n.y * k * dpr, fs = n.s * k * dpr * (0.7 + 0.5 * u);
+        g.font = '700 ' + fs + 'px system-ui, sans-serif'; g.shadowColor = 'rgba(' + col + ',0.9)'; g.shadowBlur = 10 * dpr; g.fillStyle = 'rgba(' + col + ',' + a.toFixed(3) + ')'; g.fillText(n.g, sx, sy); }
+    g.shadowBlur = 0;
+}
 function stuScreenStyle() { try { return localStorage.getItem('studioScreenStyle') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } }
 function stuSetScreenStyle(v) { try { localStorage.setItem('studioScreenStyle', v === 'v2' ? 'v2' : 'v1'); } catch (e) {} stuSync(); }
 let stuNeonTried = false, stuNeonSrc = '', stuTintCol = null, stuTintKey = '';
@@ -5789,11 +5814,11 @@ function stuBuildLayer(cb) { // calque néon recalculé dans le navigateur (mêm
     const base = document.getElementById('deco-studio-img'), neon = document.getElementById('deco-studio-neon'); if (!base || !base.naturalWidth || !neon) return cb(false);
     try {
         const W = base.naturalWidth, H = base.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(base, 0, 0);
-        const im = g.getImageData(0, 0, W, H), d = im.data, sx = W / 1536, sy = H / 1024, X = [[0, 0, 175, 320], [198, 328, 638, 562], [1362, 150, 1512, 410], [1322, 772, 1396, 842]].map(r => [r[0] * sx, r[1] * sy, r[2] * sx, r[3] * sy]);
+        const im = g.getImageData(0, 0, W, H), d = im.data, sx = W / 1536, sy = H / 1024, X = [[0, 0, 175, 320], [198, 328, 638, 328], [1362, 150, 1512, 410], [1322, 772, 1396, 842]].map(r => [r[0] * sx, r[1] * sy, r[2] * sx, r[3] * sy]);
         const ss = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
             const i = (y * W + x) * 4, r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), dd = mx - mn; let a = 0;
-            if (dd > 0.01 && mx === gg) { const h = ((b - r) / dd + 2) * 60, sat = dd / mx; a = ss(h, 80, 100) * (1 - ss(h, 150, 175)) * ss(sat, .35, .6) * ss(mx, .45, .75); }
+            if (dd > 0.01 && mx === gg) { const h = ((b - r) / dd + 2) * 60, sat = dd / mx; a = ss(h, 80, 100) * (1 - ss(h, 150, 175)) * ss(sat, .35, .6) * ss(mx, .45, .75); { const X0 = x / sx, Y0 = y / sy, yb = 543 - (Math.max(0, Math.min(X0, 640)) - 222) * 0.0425; if (X0 >= 198 && X0 < 638 && Y0 >= 328 && Y0 < yb) a = 0; else if (X0 >= 190 && X0 < 760 && Y0 >= yb && Y0 < yb + 24) a = Math.max(a, ss(h, 80, 100) * (1 - ss(h, 150, 175)) * ss(sat, .3, .5) * ss(mx, .3, .55)); }}
             if (a > 0) for (let k = 0; k < 4; k++) if (x >= X[k][0] && x < X[k][2] && y >= X[k][1] && y < X[k][3]) { a = 0; break; }
             d[i + 3] = Math.round(a * 255);
         }
@@ -5859,11 +5884,12 @@ function stuFrame(ts) {
         tint.style.filter = '';
     }
     try { stuPlaceScreen(); } catch (e) {}
+    try { stuNotes(dt, P, frozen); } catch (e) {}
     const cv = document.getElementById('deco-studio-scr'); if (cv && cv.classList.contains('on') && ts - stuScrLast > 60) { stuScrLast = ts; try { (stuScreenStyle() === 'v2' ? stuDrawScreen2 : stuDrawScreen)(cv, P); } catch (e) {} }
 }
 function stuSync() {
     const f = document.getElementById('deco-studio'), sel = document.getElementById('studio-color-mode'), tg = document.getElementById('studio-screen-toggle'), cv = document.getElementById('deco-studio-scr'), neon = document.getElementById('deco-studio-neon');
-    if (sel && sel.value !== stuMode()) sel.value = stuMode(); if (tg && tg.checked !== stuScreenOn()) tg.checked = stuScreenOn();
+    if (sel && sel.value !== stuMode()) sel.value = stuMode(); if (tg && tg.checked !== stuScreenOn()) tg.checked = stuScreenOn(); const nt = document.getElementById('studio-notes-toggle'); if (nt && nt.checked !== stuNotesOn()) nt.checked = stuNotesOn();
     const on = !!f && f.classList.contains('on');
     if (on && neon && !neon.getAttribute('src')) { stuNeonSrc = 'file'; neon.src = 'decor-studio-neon.png'; }
     const ss2 = document.getElementById('studio-screen-style'); if (ss2 && ss2.value !== stuScreenStyle()) ss2.value = stuScreenStyle();
