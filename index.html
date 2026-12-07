@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.93";
+        const APP_VERSION = "v12.94";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -267,6 +267,11 @@
         body.xmas #xmas-hat.show { display: block; }
         .deco-frame img { display: block; width: 100%; height: auto; }
         /* Encadré Recommandation : même univers que la scénographie (reflets aux couleurs de la pochette) en style épuré */
+        /* Studio vivant : calque néon recoloré en direct (RGB ou couleur de la pochette) + écran animé */
+        #deco-studio #deco-studio-neon { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; will-change: filter; }
+        #deco-studio #deco-studio-neon.ok { opacity: 1; }
+        #deco-studio #deco-studio-scr { position: absolute; left: 23.76%; top: 37.8%; width: 16.73%; height: 13.5%; pointer-events: none; transform-origin: 0 0; transform: rotate(1.1deg); display: none; }
+        #deco-studio #deco-studio-scr.on { display: block; }
         #deco-reco { --pb: 255,255,255; --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
         #deco-reco .reco-bg { position: absolute; inset: -30%; z-index: -1; pointer-events: none; background: radial-gradient(circle at 18% 32%, rgba(var(--rc1), .40), transparent 46%), radial-gradient(circle at 82% 72%, rgba(var(--rc2), .34), transparent 50%); filter: blur(26px); animation: recoDrift 18s ease-in-out infinite alternate; transition: opacity .6s; }
         @keyframes recoDrift { from { transform: translate(-3%, -2%) rotate(0deg) scale(1); } to { transform: translate(3%, 2%) rotate(9deg) scale(1.06); } }
@@ -1800,7 +1805,7 @@
             <canvas id="const-fx"></canvas>
             <div id="lyrics-content">Lancez une musique sur Spotify...</div>
         </div>
-        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"></div>
+        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"><img id="deco-studio-neon" alt="" aria-hidden="true" onload="this.classList.add('ok')" onerror="this.classList.remove('ok')"><canvas id="deco-studio-scr" aria-hidden="true"></canvas></div>
         <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" scrolling="no" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
         <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" style="opacity: 0; transition: opacity 0.6s ease;"></div>
         </div>
@@ -1889,6 +1894,20 @@
     <span style="font-size: 0.85rem; color: var(--text-grey);">Décor studio : un encadré image sous les paroles</span>
     <label class="switch">
         <input type="checkbox" id="decor-studio-toggle" onchange="toggleDeco('studio', this.checked)">
+        <span class="slider"></span>
+    </label>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 10px;">
+    <span style="font-size: 0.85rem; color: var(--text-grey);">🎨 Couleur des néons du studio</span>
+    <select id="studio-color-mode" onchange="stuSetMode(this.value)" style="background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; padding: 6px 10px; font-size: 0.82rem;">
+        <option value="rgb">RGB (défilement des couleurs)</option>
+        <option value="pochette">Couleur de la pochette</option>
+    </select>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <span style="font-size: 0.85rem; color: var(--text-grey);">🖥️ Écran du studio animé (pistes audio qui bougent)</span>
+    <label class="switch">
+        <input type="checkbox" id="studio-screen-toggle" onchange="stuSetScreen(this.checked)" checked>
         <span class="slider"></span>
     </label>
 </div>
@@ -5712,7 +5731,7 @@ function decoSync() {
         if (f) { f.classList.toggle('on', on); if (on) { const im = f.querySelector('img'); if (im && !im.getAttribute('src')) decoImgFail(im); else if (im && im.dataset.fail) { im.dataset.fail = ''; } } }
     });
 }
-document.addEventListener('DOMContentLoaded', decoSync); window.addEventListener('load', decoSync);
+document.addEventListener('DOMContentLoaded', () => { decoSync(); try { stuSync(); } catch (e) {} }); window.addEventListener('load', decoSync);
 
 // ===== Ambiance studio vivante (néons qui pulsent + onde sur l'écran) et Constellation (quand il n'y a pas de paroles) =====
 // Le tempo est SIMULÉ (déterministe par titre, comme la scénographie) : Spotify ne donne plus le vrai tempo.
@@ -5722,6 +5741,60 @@ function ambPulse() {
     const bf = t * bpm / 60, soft = playing ? Math.pow(0.5 + 0.5 * Math.cos(bf * 6.2832), 2) : 0; // pulsation douce (pas de flash)
     return { t, bpm, bf, soft, playing };
 }
+
+// ===== Studio vivant : néons recolorés en direct (calque decor-studio-neon.png) + écran animé =====
+const STU_BASE_HUE = 143; // teinte du vert d'origine des néons
+let stuRaf = 0, stuLast = 0, stuScrLast = 0, stuHue = 0, stuHueTarget = 0;
+function stuMode() { try { return localStorage.getItem('studioColorMode') === 'pochette' ? 'pochette' : 'rgb'; } catch (e) { return 'rgb'; } }
+function stuScreenOn() { try { return localStorage.getItem('studioScreenAnim') !== 'false'; } catch (e) { return true; } }
+function stuSetMode(v) { try { localStorage.setItem('studioColorMode', v === 'pochette' ? 'pochette' : 'rgb'); } catch (e) {} stuSync(); }
+function stuSetScreen(on) { try { localStorage.setItem('studioScreenAnim', on ? 'true' : 'false'); } catch (e) {} stuSync(); }
+function stuRgbHue(c) { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (d < 0.05) return null; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return (h + 360) % 360; }
+function stuDrawScreen(cv, P) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(2, Math.round(cv.clientWidth * dpr)), H = Math.max(2, Math.round(cv.clientHeight * dpr));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+    g.fillStyle = '#16222f'; g.fillRect(0, 0, W, H);
+    const rows = 3, rh = H / rows, play = P.playing, t = P.t, amp0 = play ? (0.55 + 0.45 * P.soft) : 0.22;
+    let prog = 0; try { prog = trackDurationMs > 0 ? currentProgressMs / trackDurationMs : 0; } catch (e) {}
+    const clips = [[0.0, 1.0], [0.34, 1.0], [0.18, 1.0]];
+    for (let r = 0; r < rows; r++) {
+        const y0 = r * rh, c = clips[r]; g.fillStyle = 'rgba(255,255,255,0.045)'; g.fillRect(0, y0 + rh - 1.5, W, 1.5);
+        const x0 = c[0] * W, w = (c[1] - c[0]) * W; g.fillStyle = r === 1 ? '#17a640' : '#1fc54f'; g.fillRect(x0, y0 + rh * 0.08, w, rh * 0.84);
+        g.strokeStyle = 'rgba(190,255,215,0.9)'; g.lineWidth = Math.max(1, H * 0.012); g.beginPath();
+        const mid = y0 + rh / 2, n = Math.max(30, Math.round(w / (2 * dpr)));
+        for (let i = 0; i <= n; i++) {
+            const x = x0 + w * i / n, ph = i * 0.55 + t * (play ? 2.4 : 0.4) + r * 1.7, e = Math.abs(Math.sin(ph) * Math.cos(ph * 0.37 + r) + 0.5 * Math.sin(ph * 2.3));
+            const a = rh * 0.36 * amp0 * Math.min(1, e + 0.15); g.moveTo(x, mid - a); g.lineTo(x, mid + a);
+        } g.stroke();
+    }
+    const px = Math.max(0, Math.min(1, prog)) * W; g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(px - 1, 0, 2 * dpr, H);
+    g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, 0, px, H * 0.03);
+}
+function stuFrame(ts) {
+    stuRaf = 0; const f = document.getElementById('deco-studio'); if (!f || !f.classList.contains('on') || document.hidden) return;
+    stuRaf = requestAnimationFrame(stuFrame);
+    if (ts - stuLast < 33) return; const dt = Math.min(0.1, (ts - stuLast) / 1000); stuLast = ts;
+    let onScreen = true; try { onScreen = fxOnScreen(f); } catch (e) {} if (!onScreen) return;
+    const P = ambPulse(), neon = document.getElementById('deco-studio-neon'), frozen = (function () { try { return !!animPaused; } catch (e) { return false; } })();
+    if (neon && neon.classList.contains('ok')) {
+        let deg;
+        if (stuMode() === 'rgb') { if (!frozen) stuHue = (stuHue + dt * 90) % 360; deg = stuHue; }
+        else { let h = null; try { const C = fxColors(); h = stuRgbHue(C.c1); if (h === null) h = stuRgbHue(C.c2); } catch (e) {} if (h === null) h = STU_BASE_HUE; stuHueTarget = h - STU_BASE_HUE; let d = ((stuHueTarget - stuHue + 540) % 360) - 180; stuHue = (stuHue + d * Math.min(1, dt * 3) + 360) % 360; deg = stuHue; }
+        const br = 1 + 0.28 * (frozen ? 0 : P.soft); neon.style.filter = 'hue-rotate(' + deg.toFixed(1) + 'deg) brightness(' + br.toFixed(3) + ')';
+    }
+    const cv = document.getElementById('deco-studio-scr'); if (cv && cv.classList.contains('on') && ts - stuScrLast > 60) { stuScrLast = ts; try { stuDrawScreen(cv, P); } catch (e) {} }
+}
+function stuSync() {
+    const f = document.getElementById('deco-studio'), sel = document.getElementById('studio-color-mode'), tg = document.getElementById('studio-screen-toggle'), cv = document.getElementById('deco-studio-scr'), neon = document.getElementById('deco-studio-neon');
+    if (sel && sel.value !== stuMode()) sel.value = stuMode(); if (tg && tg.checked !== stuScreenOn()) tg.checked = stuScreenOn();
+    const on = !!f && f.classList.contains('on');
+    if (on && neon && !neon.getAttribute('src')) neon.src = 'decor-studio-neon.png';
+    if (cv) cv.classList.toggle('on', on && stuScreenOn());
+    if (on && !stuRaf) stuRaf = requestAnimationFrame(stuFrame);
+}
+setInterval(() => { try { stuSync(); } catch (e) {} }, 1500);
+document.addEventListener('visibilitychange', () => { try { stuSync(); } catch (e) {} });
 let conRaf = 0, conLast = 0, conT = 0, conOff = [0, 0, 0, 0, 0], conTxt = '', conW = [];
 // Effet « Bandeaux de titre » : le titre et l'artiste défilent en grandes lettres creuses sur plusieurs rangées qui vont en sens opposés ; une rangée s'illumine à chaque temps (tempo simulé)
 function constFrame(ts) {
@@ -8857,6 +8930,13 @@ function ensureCreditsModal() {
             <li><strong>Blind test express 🎯</strong> — devine le titre à partir de la pochette seule.</li>
             <li><strong>Quiz musical 🧠</strong> — questions basées sur le son en cours.</li>
             <li><strong>Mini-jeu rythme 🕹️</strong> et <strong>DJ (Gemini)</strong> — annonces et anecdotes DJ générées, petit son joué automatiquement.</li>
+        </ul>
+
+        <h3>🎙️ Studio vivant</h3>
+        <ul>
+            <li><strong>Néons du studio</strong> — le décor studio (encadré sous les paroles) a ses néons recolorés en direct : mode <strong>RGB</strong> (défilement des couleurs) ou mode <strong>Couleur de la pochette</strong>, avec une pulsation douce en rythme (tempo simulé).</li>
+            <li><strong>Écran animé</strong> — les pistes audio de l'écran bougent et un curseur suit la progression du titre ; interrupteur dans les Paramètres.</li>
+            <li>Nécessite le fichier <em>decor-studio-neon.png</em> à côté de l'image « décor studio ».</li>
         </ul>
 
         <h3>🎁 Wrapped de la semaine</h3>
