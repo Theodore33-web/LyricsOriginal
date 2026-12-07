@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.95";
+        const APP_VERSION = "v12.96";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -270,6 +270,8 @@
         /* Studio vivant : calque néon recoloré en direct (RGB ou couleur de la pochette) + écran animé */
         #deco-studio #deco-studio-neon { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; will-change: filter; }
         #deco-studio #deco-studio-neon.ok { opacity: 1; }
+        #deco-studio #deco-studio-tint { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; display: none; will-change: filter; }
+        #deco-studio.stu-poch #deco-studio-tint { display: block; } #deco-studio.stu-poch #deco-studio-neon.ok { opacity: 0; }
         #deco-studio #deco-studio-scr { position: absolute; left: 23.76%; top: 37.8%; width: 16.73%; height: 13.5%; pointer-events: none; transform-origin: 0 0; transform: rotate(1.1deg); display: none; }
         #deco-studio #deco-studio-scr.on { display: block; }
         #deco-reco { --pb: 255,255,255; --rc1: 255, 196, 40; --rc2: 120, 80, 255; isolation: isolate; padding: 18px; }
@@ -1805,7 +1807,7 @@
             <canvas id="const-fx"></canvas>
             <div id="lyrics-content">Lancez une musique sur Spotify...</div>
         </div>
-        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"><img id="deco-studio-neon" alt="" aria-hidden="true" onload="stuNeonOk()" onerror="stuNeonFail()"><canvas id="deco-studio-scr" aria-hidden="true"></canvas></div>
+        <div class="deco-frame" id="deco-studio"><img id="deco-studio-img" alt="Décor studio" data-src="décor studio" onerror="decoImgFail(this)"><img id="deco-studio-neon" alt="" aria-hidden="true" onload="stuNeonOk()" onerror="stuNeonFail()"><canvas id="deco-studio-tint" aria-hidden="true" width="768" height="512"></canvas><canvas id="deco-studio-scr" aria-hidden="true"></canvas></div>
         <div class="deco-frame" id="deco-game"><iframe id="deco-game-iframe" scrolling="no" title="Jeu GDevelop" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen onload="window.gdEmbedLoaded && gdEmbedLoaded()"></iframe></div>
         <div class="deco-frame" id="deco-pub"><img id="deco-pub-img" alt="Pub enceinte" style="opacity: 0; transition: opacity 0.6s ease;"></div>
         </div>
@@ -5761,7 +5763,8 @@ function stuRgbHue(c) { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx
 
 function stuScreenStyle() { try { return localStorage.getItem('studioScreenStyle') === 'v2' ? 'v2' : 'v1'; } catch (e) { return 'v1'; } }
 function stuSetScreenStyle(v) { try { localStorage.setItem('studioScreenStyle', v === 'v2' ? 'v2' : 'v1'); } catch (e) {} stuSync(); }
-let stuNeonTried = false, stuNeonSrc = '';
+let stuNeonTried = false, stuNeonSrc = '', stuTintCol = null, stuTintKey = '';
+function stuVivid(c) { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); let l = (mx + mn) / 2, d = mx - mn, h = 0, sa = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)); if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; sa = d < .08 ? sa : Math.max(sa, .7); l = Math.min(.62, Math.max(l, .5)); const q = l < .5 ? l * (1 + sa) : l + sa - l * sa, p = 2 * l - q, f = t => { t = (t + 360) % 360; return t < 60 ? p + (q - p) * t / 60 : t < 180 ? q : t < 240 ? p + (q - p) * (240 - t) / 60 : p; }; return [f(h + 120), f(h), f(h - 120)].map(v => Math.round(v * 255)); }
 function stuStatus(t) { const el = document.getElementById('studio-neon-status'); if (el) el.textContent = t; }
 function stuNeonOk() { const n = document.getElementById('deco-studio-neon'); if (n) n.classList.add('ok'); stuStatus(stuNeonSrc === 'gen' ? 'Néons : calque généré automatiquement depuis l’image ✓' : 'Néons : calque decor-studio-neon.png chargé ✓'); }
 function stuNeonFail() {
@@ -5832,11 +5835,17 @@ function stuFrame(ts) {
     if (ts - stuLast < 33) return; const dt = Math.min(0.1, (ts - stuLast) / 1000); stuLast = ts;
     let onScreen = true; try { onScreen = fxOnScreen(f); } catch (e) {} if (!onScreen) return;
     const P = ambPulse(), neon = document.getElementById('deco-studio-neon'), frozen = (function () { try { return !!animPaused; } catch (e) { return false; } })();
+    const poch = stuMode() === 'pochette', tint = document.getElementById('deco-studio-tint'); f.classList.toggle('stu-poch', poch && !!(neon && neon.classList.contains('ok')));
     if (neon && neon.classList.contains('ok')) {
-        let deg;
-        if (stuMode() === 'rgb') { if (!frozen) stuHue = (stuHue + dt * 90) % 360; deg = stuHue; }
-        else { let h = null; try { const C = fxColors(); h = stuRgbHue(C.c1); if (h === null) h = stuRgbHue(C.c2); } catch (e) {} if (h === null) h = STU_BASE_HUE; stuHueTarget = h - STU_BASE_HUE; let d = ((stuHueTarget - stuHue + 540) % 360) - 180; stuHue = (stuHue + d * Math.min(1, dt * 3) + 360) % 360; deg = stuHue; }
-        const br = 1 + 0.28 * (frozen ? 0 : P.soft); neon.style.filter = 'hue-rotate(' + deg.toFixed(1) + 'deg) brightness(' + br.toFixed(3) + ')';
+        const br = 1 + 0.28 * (frozen ? 0 : P.soft);
+        if (!poch) { if (!frozen) stuHue = (stuHue + dt * 24) % 360; neon.style.filter = 'hue-rotate(' + stuHue.toFixed(1) + 'deg) brightness(' + br.toFixed(3) + ')'; if (tint) tint.style.filter = ''; }
+        else if (tint) {
+            let tgt = null; try { const C = fxColors(), hasArt = (document.getElementById('track-art') || {}).src; if (hasArt) tgt = stuVivid(C.c1); } catch (e) {}
+            if (!tgt) tgt = [30, 215, 96];
+            if (!stuTintCol) stuTintCol = tgt.slice(); const k = Math.min(1, dt * 3.5); stuTintCol = stuTintCol.map((v, i) => v + (tgt[i] - v) * k);
+            const key = stuTintCol.map(Math.round).join(','); if (key !== stuTintKey && neon.naturalWidth) { stuTintKey = key; const g = tint.getContext('2d'), w = tint.width, h = tint.height; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.drawImage(neon, 0, 0, w, h); g.globalCompositeOperation = 'color'; g.fillStyle = 'rgb(' + key + ')'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-in'; g.drawImage(neon, 0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
+            tint.style.filter = 'brightness(' + br.toFixed(3) + ')';
+        }
     }
     const cv = document.getElementById('deco-studio-scr'); if (cv && cv.classList.contains('on') && ts - stuScrLast > 60) { stuScrLast = ts; try { (stuScreenStyle() === 'v2' ? stuDrawScreen2 : stuDrawScreen)(cv, P); } catch (e) {} }
 }
