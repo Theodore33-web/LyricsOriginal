@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.108";
+        const APP_VERSION = "v12.111";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1062,6 +1062,7 @@
         body.icons-on #tp-download-a4-btn, body.icons-on button[title^="Télécharger paroles"] { color: #fff !important; }
         :root { --ic-dev-shift: 15px; }
         body.icons-on .dv-dev .ic-e, body.icons-on .dv-dev .dv-led { position: relative; left: var(--ic-dev-shift); }
+        #divoom-icons .dv-led { position: relative; z-index: 5; } body.icons-on #dv-dev-pixoo { margin-right: var(--ic-dev-shift) !important; } /* la LED décalée passait sous le bouton ＋ (rouge → rose) */
         body.icons-on #toolbox-fab { color: #fff !important; }
         body.icons-on #dv-dev-timebox > img, body.icons-on #dv-dev-pixoo > img, body.icons-on #dv-dev-timebox > span:not(.ic-e), body.icons-on #dv-dev-pixoo > span:not(.ic-e) { display: none !important; }
         body.icons-on .dv-dev .ic-e { width: 1.7em; height: 1.7em; color: #fff; vertical-align: middle; }
@@ -5797,15 +5798,21 @@ async function artBio(name) {
 }
 async function artLastfm(name) {
     const key = 'lfm:' + artNorm(name); if (key in artBioCache) return artBioCache[key]; let out = null;
+    const call = async lang => { const r = await fetch('https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist=' + encodeURIComponent(name) + '&autocorrect=1' + (lang ? '&lang=' + lang : '') + '&api_key=' + LASTFM_API_KEY + '&format=json'); return r.json(); };
+    const clean = raw => { const tmp = document.createElement('div'); tmp.innerHTML = raw || ''; tmp.querySelectorAll('a').forEach(x => x.remove()); return (tmp.textContent || '').replace(/\s+/g, ' ').trim(); };
     try {
-        const r = await fetch('https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist=' + encodeURIComponent(name) + '&autocorrect=1&lang=fr&api_key=' + LASTFM_API_KEY + '&format=json'); const j = await r.json(), a = j && j.artist;
-        if (a && a.name && (artNorm(a.name).includes(artNorm(name)) || artNorm(name).includes(artNorm(a.name)))) {
-            const raw = (a.bio && (a.bio.summary || a.bio.content)) || '', tmp = document.createElement('div'); tmp.innerHTML = raw; tmp.querySelectorAll('a').forEach(x => x.remove());
-            const text = (tmp.textContent || '').replace(/\s+/g, ' ').trim();
-            out = { listeners: a.stats && parseInt(a.stats.listeners, 10), plays: a.stats && parseInt(a.stats.playcount, 10), text: text.length > 15 ? text : '', url: a.url };
+        let j = await call('fr'); if (j && j.error) { out = { err: 'Last.fm : ' + (j.message || ('erreur ' + j.error)) }; }
+        else {
+            const a = j && j.artist;
+            if (a && a.name && (artNorm(a.name).includes(artNorm(name)) || artNorm(name).includes(artNorm(a.name)))) {
+                let text = clean(a.bio && (a.bio.content || a.bio.summary)), lang = 'fr';
+                if (text.length < 20) { try { const j2 = await call(''); const a2 = j2 && j2.artist; text = clean(a2 && a2.bio && (a2.bio.content || a2.bio.summary)); lang = 'en'; } catch (e) {} }
+                if (text.length > 600) text = text.slice(0, 600).replace(/\s+\S*$/, '') + '…';
+                out = { listeners: a.stats && parseInt(a.stats.listeners, 10), plays: a.stats && parseInt(a.stats.playcount, 10), text: text.length > 15 ? text : '', lang: lang, url: a.url };
+            } else out = { err: 'Last.fm : artiste introuvable' };
         }
-    } catch (e) {}
-    artBioCache[key] = out; return out;
+    } catch (e) { out = { err: 'Last.fm : connexion impossible' }; }
+    if (!out || !out.err) artBioCache[key] = out; return out;
 }
 function artistCardRender(container, query, artists) {
     const q = artNorm(query), items = (artists && artists.items) || [];
@@ -5825,8 +5832,9 @@ function artistCardRender(container, query, artists) {
     container.insertBefore(card, container.firstChild);
     const lfmEl = document.createElement('div'); lfmEl.className = 'ac-meta'; lfmEl.style.display = 'none'; info.appendChild(lfmEl);
     Promise.all([artBio(a.name), artLastfm(a.name)]).then(([wb, lf]) => {
+        if (lf && lf.err) { lfmEl.textContent = lf.err; lfmEl.style.display = ''; }
         if (lf && (lf.listeners || lf.plays)) { const p = []; if (lf.listeners) p.push(artFmt(lf.listeners) + ' auditeurs'); if (lf.plays) p.push(artFmt(lf.plays) + ' écoutes'); lfmEl.textContent = 'Last.fm : ' + p.join(' · '); lfmEl.style.display = ''; }
-        const b = wb ? { text: wb.text, url: wb.url, src: 'Wikipédia' } : (lf && lf.text ? { text: lf.text, url: lf.url, src: 'Last.fm' } : null);
+        const b = wb ? { text: wb.text, url: wb.url, src: 'Wikipédia' } : (lf && lf.text ? { text: lf.text, url: lf.url, src: 'Last.fm' + (lf.lang === 'en' ? ' (en anglais)' : '') } : null);
         if (!b) { bio.textContent = 'Pas de biographie trouvée pour cet artiste.'; return; }
         bio.textContent = b.text; const more = document.createElement('button'); more.type = 'button'; more.textContent = 'Lire la suite'; more.onclick = () => { const o = bio.classList.toggle('open'); more.textContent = o ? 'Réduire' : 'Lire la suite'; }; links.appendChild(more);
         const w = document.createElement('a'); w.href = b.url; w.target = '_blank'; w.rel = 'noopener'; w.textContent = 'Source : ' + b.src; links.appendChild(w);
@@ -5865,7 +5873,7 @@ function stuNotes(dt, P, frozen) { // notes de musique qui s'échappent des deux
         L.push({ x: sp[0] + (Math.random() - .5) * 40, y: sp[1] - 40, vx: (side ? 1 : -0.4) * (6 + Math.random() * 24), vy: -(48 + Math.random() * 30), t: 0, life: 2.8 + Math.random() * 0.8, ph: Math.random() * 6.28, g: '♪♫♩♬'[Math.floor(Math.random() * 4)], s: 42 + Math.random() * 18.9 }); } } else stuNotes.acc = 0;
     const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
     if (stuConesOn() && P.playing && !frozen) { // cônes d'enceinte : disque de l'image agrandi très légèrement en rythme
-        const base = document.getElementById('deco-studio-img'); if (base && base.naturalWidth) { const nk = base.naturalWidth / 1536, bf4 = P.bf / 4, sf = Math.pow(0.5 + 0.5 * Math.cos(bf4 * 6.2832), 2), sc = 1 + 0.065 * sf;
+        const base = document.getElementById('deco-studio-img'); if (base && base.naturalWidth) { const nk = base.naturalWidth / 1536, bf4 = P.bf / 4, sf = Math.pow(0.5 + 0.5 * Math.cos(bf4 * 6.2832), 2), sc = 1 + 0.075 * sf;
             [[123, 470, 40, 45], [760, 457.5, 32, 35]].forEach(c => { const cx = c[0] * k * dpr, cy = c[1] * k * dpr, rx = c[2] * k * dpr, ry = c[3] * k * dpr; g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g.clip(); g.translate(cx, cy); g.scale(sc, sc); try { g.drawImage(base, (c[0] - c[2]) * nk, (c[1] - c[3]) * nk, 2 * c[2] * nk, 2 * c[3] * nk, -rx, -ry, 2 * rx, 2 * ry); } catch (e) {} g.restore(); }); }
     }
     if (!L.length) return;
