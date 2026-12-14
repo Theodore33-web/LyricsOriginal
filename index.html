@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.112";
+        const APP_VERSION = "v12.114";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6869,16 +6869,20 @@ async function divoomDisconnectAll(withBye) {
     await Promise.all(list.map(divoomDrop));
     divoomStatus('Déconnecté (reconnexion : bouton ⚡)');
 }
+function divoomSyncLeds() { // état des voyants : toujours recalculé depuis la liste réelle des appareils connectés
+    ['timebox', 'pixoo'].forEach(t => {
+        const led = document.getElementById('dv-led-' + t); if (!led) return;
+        const autoOff = (typeof divoomAutoEnabled !== 'undefined') && !divoomAutoEnabled;
+        const ok = divoomDevices.some(d => d.type === t), trying = !ok && divoomConnecting[t];
+        led.className = 'dv-led' + (ok ? ' ok' : trying ? ' try' : autoOff ? ' idle' : '');
+        const b = document.getElementById('dv-dev-' + t); if (b) b.title = DIVOOM_TYPES[t] + ' : ' + (ok ? 'connecté' : trying ? 'connexion en cours…' : autoOff ? 'connexion automatique désactivée (touche pour connecter)' : 'déconnecté (touche pour reconnecter)');
+    });
+}
 function divoomUpdateIcons() {
     const box = document.getElementById('divoom-icons'); if (!box) return;
     box.style.display = divoomEnabled ? 'inline-flex' : 'none';
     const dcard = document.getElementById('tb-devices'); if (dcard) dcard.style.display = divoomEnabled ? 'block' : 'none';
-    ['timebox', 'pixoo'].forEach(t => {
-        const led = document.getElementById('dv-led-' + t); if (!led) return;
-        const ok = divoomDevices.some(d => d.type === t), trying = !ok && divoomConnecting[t];
-        led.className = 'dv-led' + (ok ? ' ok' : trying ? ' try' : !divoomAutoEnabled ? ' idle' : '');
-        const b = document.getElementById('dv-dev-' + t); if (b) b.title = DIVOOM_TYPES[t] + ' : ' + (ok ? 'connecté' : trying ? 'connexion en cours…' : !divoomAutoEnabled ? 'connexion automatique désactivée (touche pour connecter)' : 'déconnecté (touche pour reconnecter)');
-    });
+    divoomSyncLeds();
     divoomRenderPlus();
 }
 // Touche sur une image / son voyant : tente de (re)connecter cet appareil (port mémorisé, sinon choix dans la liste Bluetooth)
@@ -7066,7 +7070,8 @@ async function divoomConnect(type) {
         divoomDevices = divoomDevices.filter(d => d.type !== type);
         if (divoomCfgOf(type).enabled === false) { divoomSetCfg(type, 'enabled', true); setTimeout(() => { try { divoomRenderCfgUI(); } catch (e) {} }, 0); }
         divoomDevices.push(divoomNewDevice(type, port));
-        await divoomRememberPorts();
+        divoomRefreshStatus(); // voyant vert tout de suite, même si la mémorisation du port échoue
+        try { await divoomRememberPorts(); } catch (e) {}
         divoomRefreshStatus();
         divoomLastArt = ''; divoomLastColor = ''; divoomLastKey = '';
         divoomPollCover();
