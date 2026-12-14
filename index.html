@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.111";
+        const APP_VERSION = "v12.112";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1017,6 +1017,7 @@
         #divoom-icons .dv-dev img { object-fit: contain; width: auto; }
         #divoom-icons .dv-led { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e53935; box-shadow: 0 0 6px #e53935; flex: none; }
         #divoom-icons .dv-led.ok { background: var(--accent-hover, #1ed760); box-shadow: 0 0 6px var(--accent-hover, #1ed760); }
+        #divoom-icons .dv-led.idle { background: #e8a900; box-shadow: 0 0 6px rgba(232,169,0,.7), inset 0 0 3px rgba(0,0,0,.4); }
         #divoom-icons .dv-led.try { background: #2196f3; box-shadow: 0 0 6px #2196f3; animation: dvPulse 0.9s ease-in-out infinite; }
         @keyframes dvPulse { 50% { opacity: 0.3; } }
         #lecture-en-cours-title { white-space: nowrap; }
@@ -1097,7 +1098,7 @@
         #toolbox-panel button.tb-btn { padding: 6px 9px !important; font-size: 0.78rem !important; }
         #toolbox-panel #divoom-icons { padding: 0 0 2px; gap: 10px; }
         #toolbox-panel.tb-plus > button.tb-btn, #toolbox-panel.tb-plus #divoom-icons > button { display: none !important; }
-        #toolbox-panel.tb-plus button#tb-live-arena, #toolbox-panel.tb-plus button#tb-wrapped-test { display: none !important; }
+        #toolbox-panel.tb-plus button#tb-live-arena { display: none !important; }
         #toolbox-panel.tb-plus #divoom-icons { padding: 0; }
         #toolbox-panel.tb-plus #dv-plus-pop { background: none; border: none; box-shadow: none; padding: 0; margin: 0; min-width: 0; }
         /* Ouverture animée de la boîte à outils : fondu + léger glissement */
@@ -5796,24 +5797,6 @@ async function artBio(name) {
     } catch (e) {}
     artBioCache[key] = out; return out;
 }
-async function artLastfm(name) {
-    const key = 'lfm:' + artNorm(name); if (key in artBioCache) return artBioCache[key]; let out = null;
-    const call = async lang => { const r = await fetch('https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&artist=' + encodeURIComponent(name) + '&autocorrect=1' + (lang ? '&lang=' + lang : '') + '&api_key=' + LASTFM_API_KEY + '&format=json'); return r.json(); };
-    const clean = raw => { const tmp = document.createElement('div'); tmp.innerHTML = raw || ''; tmp.querySelectorAll('a').forEach(x => x.remove()); return (tmp.textContent || '').replace(/\s+/g, ' ').trim(); };
-    try {
-        let j = await call('fr'); if (j && j.error) { out = { err: 'Last.fm : ' + (j.message || ('erreur ' + j.error)) }; }
-        else {
-            const a = j && j.artist;
-            if (a && a.name && (artNorm(a.name).includes(artNorm(name)) || artNorm(name).includes(artNorm(a.name)))) {
-                let text = clean(a.bio && (a.bio.content || a.bio.summary)), lang = 'fr';
-                if (text.length < 20) { try { const j2 = await call(''); const a2 = j2 && j2.artist; text = clean(a2 && a2.bio && (a2.bio.content || a2.bio.summary)); lang = 'en'; } catch (e) {} }
-                if (text.length > 600) text = text.slice(0, 600).replace(/\s+\S*$/, '') + '…';
-                out = { listeners: a.stats && parseInt(a.stats.listeners, 10), plays: a.stats && parseInt(a.stats.playcount, 10), text: text.length > 15 ? text : '', lang: lang, url: a.url };
-            } else out = { err: 'Last.fm : artiste introuvable' };
-        }
-    } catch (e) { out = { err: 'Last.fm : connexion impossible' }; }
-    if (!out || !out.err) artBioCache[key] = out; return out;
-}
 function artistCardRender(container, query, artists) {
     const q = artNorm(query), items = (artists && artists.items) || [];
     const a = items.find(x => x && x.name && (q.includes(artNorm(x.name)) || (q.length >= 3 && artNorm(x.name).startsWith(q)))); if (!a) return;
@@ -5830,11 +5813,8 @@ function artistCardRender(container, query, artists) {
     const links = document.createElement('div'); links.className = 'ac-links'; card.appendChild(links);
     if (a.external_urls && a.external_urls.spotify) { const l = document.createElement('a'); l.href = a.external_urls.spotify; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Ouvrir sur Spotify'; links.appendChild(l); }
     container.insertBefore(card, container.firstChild);
-    const lfmEl = document.createElement('div'); lfmEl.className = 'ac-meta'; lfmEl.style.display = 'none'; info.appendChild(lfmEl);
-    Promise.all([artBio(a.name), artLastfm(a.name)]).then(([wb, lf]) => {
-        if (lf && lf.err) { lfmEl.textContent = lf.err; lfmEl.style.display = ''; }
-        if (lf && (lf.listeners || lf.plays)) { const p = []; if (lf.listeners) p.push(artFmt(lf.listeners) + ' auditeurs'); if (lf.plays) p.push(artFmt(lf.plays) + ' écoutes'); lfmEl.textContent = 'Last.fm : ' + p.join(' · '); lfmEl.style.display = ''; }
-        const b = wb ? { text: wb.text, url: wb.url, src: 'Wikipédia' } : (lf && lf.text ? { text: lf.text, url: lf.url, src: 'Last.fm' + (lf.lang === 'en' ? ' (en anglais)' : '') } : null);
+    artBio(a.name).then(wb => {
+        const b = wb ? { text: wb.text, url: wb.url, src: 'Wikipédia' } : null;
         if (!b) { bio.textContent = 'Pas de biographie trouvée pour cet artiste.'; return; }
         bio.textContent = b.text; const more = document.createElement('button'); more.type = 'button'; more.textContent = 'Lire la suite'; more.onclick = () => { const o = bio.classList.toggle('open'); more.textContent = o ? 'Réduire' : 'Lire la suite'; }; links.appendChild(more);
         const w = document.createElement('a'); w.href = b.url; w.target = '_blank'; w.rel = 'noopener'; w.textContent = 'Source : ' + b.src; links.appendChild(w);
@@ -6896,8 +6876,8 @@ function divoomUpdateIcons() {
     ['timebox', 'pixoo'].forEach(t => {
         const led = document.getElementById('dv-led-' + t); if (!led) return;
         const ok = divoomDevices.some(d => d.type === t), trying = !ok && divoomConnecting[t];
-        led.className = 'dv-led' + (ok ? ' ok' : trying ? ' try' : '');
-        const b = document.getElementById('dv-dev-' + t); if (b) b.title = DIVOOM_TYPES[t] + ' : ' + (ok ? 'connecté' : trying ? 'connexion en cours…' : 'déconnecté (touche pour reconnecter)');
+        led.className = 'dv-led' + (ok ? ' ok' : trying ? ' try' : !divoomAutoEnabled ? ' idle' : '');
+        const b = document.getElementById('dv-dev-' + t); if (b) b.title = DIVOOM_TYPES[t] + ' : ' + (ok ? 'connecté' : trying ? 'connexion en cours…' : !divoomAutoEnabled ? 'connexion automatique désactivée (touche pour connecter)' : 'déconnecté (touche pour reconnecter)');
     });
     divoomRenderPlus();
 }
@@ -6924,7 +6904,7 @@ function divoomRenderPlus() {
         const on = divoomPlusStep === 0 && (k === 'blank' ? (divoomBlank || (tm === 'blank' && pm === 'blank')) : (!divoomBlank && tm === k && pm === k));
         h += '<button data-m="' + k + '" class="' + (on ? 'on' : '') + '" onclick="divoomPlusPick(\'' + k + '\')">' + label + '</button>';
     });
-    if (divoomPlusStep === 0) h += '<button onclick="divoomPlusStep=1;divoomRenderPlus()" class="' + (tm !== pm ? 'on' : '') + '">🎛️ Combo : un mode par appareil' + (tm !== pm && !divoomBlank ? ' (' + ((DIVOOM_MODES.find(m => m[0] === tm) || ['', tm])[1].split(' ')[0]) + ' + ' + ((DIVOOM_MODES.find(m => m[0] === pm) || ['', pm])[1].split(' ')[0]) + ')' : '') + '</button><button onclick="divoomSwapTypes()">🔁 Inverser les appareils</button>';
+    if (divoomPlusStep === 0) h += '<button onclick="divoomPlusStep=1;divoomRenderPlus()" class="' + (tm !== pm ? 'on' : '') + '">🎛️ Combo : un mode par appareil' + (tm !== pm && !divoomBlank ? ' (' + ((DIVOOM_MODES.find(m => m[0] === tm) || ['', tm])[1].split(' ')[0]) + ' + ' + ((DIVOOM_MODES.find(m => m[0] === pm) || ['', pm])[1].split(' ')[0]) + ')' : '') + '</button><button class="' + (divoomAutoEnabled ? 'on' : '') + '" onclick="divoomToggleAutoPlus()">🔌 Connexion automatique : ' + (divoomAutoEnabled ? 'activée' : 'désactivée') + '</button><button onclick="divoomSwapTypes()">🔁 Inverser les appareils</button>';
     else h += '<button onclick="divoomPlusStep=0;divoomRenderPlus()">✖ Annuler le combo</button>';
     h += '<button onclick="divoomTogglePlus()">✕ Fermer</button>';
     pop.innerHTML = h;
@@ -7140,7 +7120,8 @@ async function divoomIdentify() {
 }
 let divoomReconnecting = false, divoomNavigating = false;
 let divoomAutoEnabled = localStorage.getItem('divoomAutoReconnect') !== 'false'; // réglage « reconnexion automatique », activé par défaut
-function divoomSetAutoReconnect(on) { divoomAutoEnabled = !!on; try { localStorage.setItem('divoomAutoReconnect', on ? 'true' : 'false'); } catch (e) {} if (on) divoomAutoReconnect(); }
+function divoomSetAutoReconnect(on) { divoomAutoEnabled = !!on; try { localStorage.setItem('divoomAutoReconnect', on ? 'true' : 'false'); } catch (e) {} try { const at = document.getElementById('divoom-auto-toggle'); if (at) at.checked = divoomAutoEnabled; divoomUpdateIcons(); } catch (e) {} if (on) divoomAutoReconnect(); }
+function divoomToggleAutoPlus() { divoomSetAutoReconnect(!divoomAutoEnabled); }
 // Sécurité anti-plantage : si la page précédente s'est arrêtée PENDANT l'ouverture d'un appareil (drapeau « divoomOpening » jamais retiré), la reconnexion
 // automatique est suspendue : il faut toucher un voyant pour reconnecter (cela relance proprement, sans replanter Chrome au chargement).
 const divoomLoadedAt = Date.now();
@@ -9125,7 +9106,7 @@ function ensureCreditsModal() {
 
         <h3>🎤 Fiche artiste</h3>
         <ul>
-            <li><strong>Dans la recherche</strong> — quand ta recherche contient un nom d'artiste, une fiche apparaît au-dessus des titres : photo, abonnés, genres, popularité (données Spotify), auditeurs et écoutes (Last.fm) et courte biographie en français (Wikipédia, sinon Last.fm).</li>
+            <li><strong>Dans la recherche</strong> — quand ta recherche contient un nom d'artiste, une fiche apparaît au-dessus des titres : photo, abonnés, genres, popularité (données Spotify) et courte biographie en français (Wikipédia).</li>
         </ul>
 
         <h3>🎙️ Studio vivant</h3>
@@ -16912,7 +16893,6 @@ function initBouleLedState() {
     <button class="tb-btn" onclick="openKaraoke()">🎼 Mode Karaoké</button>
     <button class="tb-btn" id="tb-sing-btn" onclick="toggleSing(!singEnabled)">🎶 Chant Synchro ✕</button>
     <button class="tb-btn" id="tb-live-arena" onclick="openLiveArena()"><span>🎮 Live Arena</span><span id="tb-gd-led" class="gd-led" role="switch" aria-label="Envoi des infos à GDevelop" onclick="event.stopPropagation(); toggleGdevelop(!gdOn)"></span></button>
-    <button class="tb-btn" id="tb-wrapped-test" onclick="try { toggleToolbox(false); } catch (e) {} wrOpen(true)">🧪 Test Wrapped (temporaire)</button>
     <button class="tb-btn" id="tb-anim-btn" onclick="toggleAnimPause(!animPaused)">⏸️ Pause des animations</button>
   </div>
 </div>
