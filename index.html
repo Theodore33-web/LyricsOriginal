@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.116";
+        const APP_VERSION = "v12.117";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1017,12 +1017,12 @@
         #divoom-icons .dv-dev img { object-fit: contain; width: auto; }
         #divoom-icons .dv-led { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e53935; box-shadow: 0 0 6px #e53935; flex: none; }
         #divoom-icons .dv-led.ok { background: #1ed760; box-shadow: 0 0 7px #1ed760; } /* vert fixe : avec var(--accent-hover) la LED prenait la couleur de la pochette (rouge/rose) */
-        /* voyants de l'icône (haut-parleur / points du Pixoo) : même couleur que la LED d'état */
-        .dv-dev .ic-e [fill="currentColor"] { transition: fill .25s, filter .25s; }
-        .dv-dev[data-st="off"] .ic-e [fill="currentColor"] { fill: #e53935; filter: drop-shadow(0 0 2px #e53935); }
-        .dv-dev[data-st="ok"] .ic-e [fill="currentColor"] { fill: #1ed760; filter: drop-shadow(0 0 2.5px #1ed760); }
-        .dv-dev[data-st="try"] .ic-e [fill="currentColor"] { fill: #2196f3; filter: drop-shadow(0 0 2px #2196f3); }
-        .dv-dev[data-st="idle"] .ic-e [fill="currentColor"] { fill: #e8a900; filter: drop-shadow(0 0 2px #e8a900); }
+        /* voyants de l'icône (haut-parleur seulement : l'icône du Pixoo reste blanche) : même couleur que la LED d'état */
+        #dv-dev-timebox .ic-e [fill="currentColor"] { transition: fill .25s, filter .25s; }
+        #dv-dev-timebox[data-st="off"] .ic-e [fill="currentColor"] { fill: #e53935; filter: drop-shadow(0 0 2px #e53935); }
+        #dv-dev-timebox[data-st="ok"] .ic-e [fill="currentColor"] { fill: #1ed760; filter: drop-shadow(0 0 2.5px #1ed760); }
+        #dv-dev-timebox[data-st="try"] .ic-e [fill="currentColor"] { fill: #2196f3; filter: drop-shadow(0 0 2px #2196f3); }
+        #dv-dev-timebox[data-st="idle"] .ic-e [fill="currentColor"] { fill: #e8a900; filter: drop-shadow(0 0 2px #e8a900); }
         #divoom-icons .dv-led.idle { background: #e8a900; box-shadow: 0 0 6px rgba(232,169,0,.7), inset 0 0 3px rgba(0,0,0,.4); }
         #divoom-icons .dv-led.try { background: #2196f3; box-shadow: 0 0 6px #2196f3; animation: dvPulse 0.9s ease-in-out infinite; }
         @keyframes dvPulse { 50% { opacity: 0.3; } }
