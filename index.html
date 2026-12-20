@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.119";
+        const APP_VERSION = "v12.120";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5948,7 +5948,7 @@ function stuFrame(ts) {
     const poch = stuMode() === 'pochette', tint = document.getElementById('deco-studio-tint'); f.classList.toggle('stu-poch', !!(neon && neon.classList.contains('ok') && tint)); // les deux modes peignent le calque (luminosité constante, pas de clignotement)
     if (neon && neon.classList.contains('ok') && tint) {
         let tgt;
-        if (!poch) { stuHue = (stuHue + dt * 24) % 360; /* mode RGB choisi explicitement : tourne même si les animations sont en pause */ tgt = stuHsl(Math.round(stuHue / 2) * 2); stuTintCol = tgt.slice(); }
+        if (!poch) { if (!frozen) stuHue = (stuHue + dt * 24) % 360; /* animations en pause : le RGB se fige */ tgt = stuHsl(Math.round(stuHue / 2) * 2); stuTintCol = tgt.slice(); }
         else {
             tgt = null; try { const C = fxColors(), hasArt = (document.getElementById('track-art') || {}).src; if (hasArt) tgt = stuVivid(C.c1); } catch (e) {}
             if (!tgt) tgt = [30, 215, 96];
@@ -7582,7 +7582,6 @@ function divoomVinylPx(rgb, playing) {
             const lob = Math.pow(Math.max(0, Math.cos(2 * a)), 6), ring = (d > 2.3 && Math.abs(d - 3.0) < 0.28) || Math.abs(d - 4.1) < 0.28 ? 1 : 0;
             let v = d > 1.6 ? Math.round(lob * (d > 2.3 ? 78 : 40)) + ring * 10 : 0; // sillons noirs, fins anneaux presque invisibles
             c = [v, v, v + (v ? 6 : 0)];
-            if (d <= 2.3 && d >= 1.2 && Math.hypot(dx - Math.cos(divoomVinylAng) * 1.75, dy - Math.sin(divoomVinylAng) * 1.75) < 0.75) c = rim; // repère de l'étiquette (tourne avec le disque)
         }
         px[y * 16 + x] = c.map(v => v & 0xF8);
     }
@@ -7670,7 +7669,7 @@ function divoomBuildFrame(opts) {
         }
     }
     if (opts.device) {
-        if (opts.heart && mode !== 'liked' && mode !== 'vinyl' && mode !== 'artist' && mode !== 'aurora' && !(mode === 'rotate' && opts.rotPhase === 1) && !textShown && divoomLikedNow()) { // petit cœur rouge en haut à droite (dessiné AVANT l'icône pause : il passe derrière)
+        if (opts.heart && mode !== 'liked' && mode !== 'vinyl' && mode !== 'rgb' && mode !== 'artist' && mode !== 'aurora' && !(mode === 'rotate' && opts.rotPhase === 1) && !textShown && divoomLikedNow()) { // petit cœur rouge en haut à droite (dessiné AVANT l'icône pause : il passe derrière)
             const H = [[0, 1, 0, 1, 0], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]];
             H.forEach((row, y) => row.forEach((v, x) => { if (v) px[y * 16 + 10 + x] = [248, 32, 72]; }));
         }
