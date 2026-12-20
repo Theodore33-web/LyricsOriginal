@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.117";
+        const APP_VERSION = "v12.119";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -5948,7 +5948,7 @@ function stuFrame(ts) {
     const poch = stuMode() === 'pochette', tint = document.getElementById('deco-studio-tint'); f.classList.toggle('stu-poch', !!(neon && neon.classList.contains('ok') && tint)); // les deux modes peignent le calque (luminosité constante, pas de clignotement)
     if (neon && neon.classList.contains('ok') && tint) {
         let tgt;
-        if (!poch) { if (!frozen) stuHue = (stuHue + dt * 24) % 360; tgt = stuHsl(Math.round(stuHue / 2) * 2); stuTintCol = tgt.slice(); }
+        if (!poch) { stuHue = (stuHue + dt * 24) % 360; /* mode RGB choisi explicitement : tourne même si les animations sont en pause */ tgt = stuHsl(Math.round(stuHue / 2) * 2); stuTintCol = tgt.slice(); }
         else {
             tgt = null; try { const C = fxColors(), hasArt = (document.getElementById('track-art') || {}).src; if (hasArt) tgt = stuVivid(C.c1); } catch (e) {}
             if (!tgt) tgt = [30, 215, 96];
@@ -6904,7 +6904,7 @@ async function divoomClickDevice(type) {
     divoomReconnecting = false;
     if (r === 'none') divoomConnect(type); // aucun port mémorisé pour cet appareil : choix manuel
 }
-const DIVOOM_MODES = [['image', '🖼️ Pochette en pixels'], ['color', '🎨 Pochette en couleur'], ['artist', '🧑‍🎤 Image de l\'artiste'], ['rotate', '🔄 Défilement : pochette · artiste · titre'], ['aurora', '🌌 Aurore (scénographie)'], ['spotify', '🟢 Logo Spotify'], ['vinyl', '💿 Tourne-disque (vinyle)'], ['title', '🎵 Titre + artiste (défilement)'], ['stats', '📊 Stats d\'écoute'], ['lyrics', '🎤 Paroles défilantes'], ['blank', '⬛ Écran vide']];
+const DIVOOM_MODES = [['image', '🖼️ Pochette en pixels'], ['color', '🎨 Pochette en couleur'], ['artist', '🧑‍🎤 Image de l\'artiste'], ['rotate', '🔄 Défilement : pochette · artiste · titre'], ['aurora', '🌌 Aurore (scénographie)'], ['spotify', '🟢 Logo Spotify'], ['vinyl', '💿 Tourne-disque (vinyle)'], ['rgb', '🌈 RGB (fond qui change toutes les 0,5 s)'], ['title', '🎵 Titre + artiste (défilement)'], ['stats', '📊 Stats d\'écoute'], ['lyrics', '🎤 Paroles défilantes'], ['blank', '⬛ Écran vide']];
 let divoomPlusStep = 0, divoomComboFirst = ''; // 0 = normal · 1 = combo : choisir le mode de l'enceinte · 2 = combo : choisir le mode du Pixoo
 function divoomRenderPlus() {
     const pop = document.getElementById('dv-plus-pop'); if (!pop) return;
@@ -7249,7 +7249,7 @@ function divoomCfgBlockHTML(type, title) {
       <summary style="font-size:0.8rem;font-weight:bold;color:var(--spotify-green);cursor:pointer;">${title}</summary>
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
         <label style="font-size:0.72rem;color:var(--text-grey);display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;"><span>Utiliser cet appareil (le connecter automatiquement)</span><input type="checkbox"${c.enabled !== false ? ' checked' : ''} onchange="divoomSetEnabled('${type}',this.checked)"></label>
-        ${row('Affichage', `<select style="${sel}" onchange="divoomSetCfg('${type}','mode',this.value)">${o('color', c.mode, 'Couleur de la pochette')}${o('image', c.mode, 'Pochette en pixels')}${o('artist', c.mode, 'Image de l\'artiste en cours')}${o('rotate', c.mode, '🔄 Défilement : pochette · artiste · titre + artiste')}${o('aurora', c.mode, '🌌 Aurore (scénographie)')}${o('spotify', c.mode, '🟢 Logo Spotify')}${o('vinyl', c.mode, '💿 Tourne-disque (vinyle)')}${o('lyrics', c.mode, 'Paroles défilantes')}${o('blank', c.mode, '⬛ Écran vide')}${o('title', c.mode, 'Titre + artiste (défilement continu)')}${o('stats', c.mode, '📊 Stats d\'écoute (défilement)')}${c.mode === 'liked' ? o('liked', c.mode, '❤️ Titres aimés (lancé depuis ❤️)') : ''}</select>`)}
+        ${row('Affichage', `<select style="${sel}" onchange="divoomSetCfg('${type}','mode',this.value)">${o('color', c.mode, 'Couleur de la pochette')}${o('image', c.mode, 'Pochette en pixels')}${o('artist', c.mode, 'Image de l\'artiste en cours')}${o('rotate', c.mode, '🔄 Défilement : pochette · artiste · titre + artiste')}${o('aurora', c.mode, '🌌 Aurore (scénographie)')}${o('spotify', c.mode, '🟢 Logo Spotify')}${o('vinyl', c.mode, '💿 Tourne-disque (vinyle)')}${o('rgb', c.mode, '🌈 RGB (fond qui change toutes les 0,5 s)')}${o('lyrics', c.mode, 'Paroles défilantes')}${o('blank', c.mode, '⬛ Écran vide')}${o('title', c.mode, 'Titre + artiste (défilement continu)')}${o('stats', c.mode, '📊 Stats d\'écoute (défilement)')}${c.mode === 'liked' ? o('liked', c.mode, '❤️ Titres aimés (lancé depuis ❤️)') : ''}</select>`)}
         ${chk('bar', 'Barre de progression')}
         ${chk('heart', 'Petit cœur quand le titre est aimé')}
         ${(c.mode === 'stats' || c.mode === 'rotate') ? '' : chk('announce', 'Titre + artiste à chaque nouveau titre')}
@@ -7565,25 +7565,29 @@ let divoomVinylAng = 0, divoomVinylArm = 0, divoomVinylLast = 0;
 function divoomVinylPx(rgb, playing) {
     const now = Date.now(), dt = divoomVinylLast ? Math.min(300, Math.max(0, now - divoomVinylLast)) : 0; if (!divoomVinylLast) divoomVinylArm = playing ? 1 : 0; divoomVinylLast = now; // au premier affichage : bras directement dans la bonne position
     divoomVinylArm = Math.max(0, Math.min(1, divoomVinylArm + (playing ? dt : -dt) / 700)); // bras : posé (1) / relevé (0)
-    if (playing && divoomVinylArm > 0.6) divoomVinylAng = (divoomVinylAng + dt * 0.0031) % (Math.PI * 2); // ≈ 0,5 tour par seconde, seulement si l'aiguille est posée
+    if (playing && divoomVinylArm > 0.6) divoomVinylAng = (divoomVinylAng + dt * 0.0035) % (Math.PI * 2); // ≈ 0,55 tour par seconde (33 tours), seulement si l'aiguille est posée
     let rim = rgb.slice(); const mx = Math.max(rim[0], rim[1], rim[2]); if (mx < 110) rim = mx > 0 ? rim.map(v => Math.round(v * 130 / mx)) : [130, 130, 130]; // pochette très sombre : on garde un contour visible
     rim = rim.map(v => v & 0xF8);
-    const px = Array.from({ length: 256 }, () => [24, 24, 32]); // plateau du tourne-disque
-    const cx = 7, cy = 8, TAU = Math.PI * 2;
+    const px = Array.from({ length: 256 }, (_, i) => { const x = i % 16, y = i >> 4; return (x === 0 || y === 0 || x === 15 || y === 15) ? [34, 34, 44] : [20, 20, 28]; }); // plateau : cadre un peu plus clair
+    const cx = 7, cy = 8, TAU = Math.PI * 2, pl = playing && divoomVinylArm > 0.6;
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
         const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy);
-        if (d > 6.5) continue;
+        if (d > 6.6) continue;
         let c;
         if (d >= 5.1) c = rim; // premier contour : couleur principale de la pochette
-        else if (d < 0.9) c = [90, 90, 90]; // axe
+        else if (d < 0.8) c = [200, 200, 210]; // axe
         else {
-            c = [0, 0, 0]; // le reste : noir (sillons)
-            let a = Math.atan2(dy, dx) - divoomVinylAng; a = ((a % TAU) + TAU) % TAU;
-            if (d > 1.4 && (a < 0.7 || (a > Math.PI && a < Math.PI + 0.32))) c = [64, 64, 64]; // reflets qui tournent
-            if (d < 2.4 && d >= 1.4) { if (Math.hypot(dx - Math.cos(divoomVinylAng) * 1.9, dy - Math.sin(divoomVinylAng) * 1.9) < 0.8) c = rim; } // petit repère sur l'étiquette
+            let a = Math.atan2(dy, dx) - divoomVinylAng;
+            // reflet de lumière façon vinyle : deux lobes opposés, d'intensité progressive (pas de bloc gris)
+            const lob = Math.pow(Math.max(0, Math.cos(2 * a)), 6), ring = (d > 2.3 && Math.abs(d - 3.0) < 0.28) || Math.abs(d - 4.1) < 0.28 ? 1 : 0;
+            let v = d > 1.6 ? Math.round(lob * (d > 2.3 ? 78 : 40)) + ring * 10 : 0; // sillons noirs, fins anneaux presque invisibles
+            c = [v, v, v + (v ? 6 : 0)];
+            if (d <= 2.3 && d >= 1.2 && Math.hypot(dx - Math.cos(divoomVinylAng) * 1.75, dy - Math.sin(divoomVinylAng) * 1.75) < 0.75) c = rim; // repère de l'étiquette (tourne avec le disque)
         }
-        px[y * 16 + x] = c;
+        px[y * 16 + x] = c.map(v => v & 0xF8);
     }
+    // petite lumière du plateau (couleur de la pochette quand ça tourne, éteinte en pause)
+    px[15 * 16 + 1] = pl ? rim : [40, 40, 48];
     // bras de lecture : pivot en haut à droite ; posé sur le disque quand ça joue, relevé le long du bord en pause
     const px0 = 14.5, py0 = 1.5, p = divoomVinylArm, e = p * p * (3 - 2 * p);
     const tx = 14.5 + (10.3 - 14.5) * e, ty = 9.5 + (6.0 - 9.5) * e;
@@ -7591,6 +7595,14 @@ function divoomVinylPx(rgb, playing) {
     for (let i = 0; i <= n; i++) { const t = i / n, X = Math.floor(px0 + (tx - px0) * t), Y = Math.floor(py0 + (ty - py0) * t); if (X >= 0 && X < 16 && Y >= 0 && Y < 16) px[Y * 16 + X] = i === n ? [248, 248, 248] : [200, 200, 208]; }
     [[14, 1], [15, 1], [14, 0], [15, 0]].forEach(([X, Y]) => { px[Y * 16 + X] = [120, 120, 136]; });
     return px;
+}
+// ===== Mode RGB : fond uni dont la couleur change toutes les 0,5 s (les deux appareils restent synchronisés) =====
+const DIVOOM_RGB_PAL = [[255, 0, 0], [255, 128, 0], [255, 230, 0], [0, 255, 0], [0, 230, 200], [0, 120, 255], [140, 0, 255], [255, 0, 200]];
+let divoomRgbIdx = 0;
+function divoomRgbPx(playing) {
+    if (playing) divoomRgbIdx = Math.floor(Date.now() / 500) % DIVOOM_RGB_PAL.length; // en pause : la couleur reste figée
+    const c = DIVOOM_RGB_PAL[divoomRgbIdx].map(v => v & 0xF8);
+    return Array.from({ length: 256 }, () => c.slice());
 }
 function divoomBuildFrame(opts) {
     opts = opts || {};
@@ -7607,6 +7619,7 @@ function divoomBuildFrame(opts) {
     if (mode === 'aurora') px = divoomAuroraPx();
     else if (mode === 'spotify') px = divoomSpotifyPx();
     else if (mode === 'vinyl') px = divoomVinylPx(rgb, playing);
+    else if (mode === 'rgb') px = divoomRgbPx(playing);
     else if (mode === 'rotate') px = opts.rotPhase === 2 ? black() : (opts.rotPhase === 1 && opts.artistPx ? opts.artistPx : (coverPx || black())).map(c => c.slice());
     else if (mode === 'artist') px = opts.artistPx ? opts.artistPx.map(c => c.slice()) : black(); // pas de photo d'artiste : rien à afficher (écran noir), pas la pochette
     else if (mode === 'image' && coverPx) px = coverPx.map(c => c.slice());
@@ -7789,7 +7802,7 @@ async function divoomDeviceTick(dev) {
         }
         return;
     }
-    if (Date.now() - dev.lastSend < 150) return; // au plus ~6 images par seconde et par appareil
+    if (Date.now() - dev.lastSend < (cfg.mode === 'vinyl' ? 100 : 150)) return; // au plus ~6 images par seconde et par appareil (≈10 pour le vinyle : rotation plus fluide)
     const out = {};
     const base = { rgb: rgb, coverPx: divoomCoverPx, artistPx: divoomArtistPx, device: true, pause: cfg.pause, heart: cfg.heart, bar: cfg.bar, fallbackTitle: cfg.fallbackTitle, likedN: cfg.likedN, out: out };
     let target = cafe ? DIVOOM_CAFE_PX.map(c => c.slice()) : announcing ? divoomBuildFrame(Object.assign({}, base, { mode: 'announce', announceStart: dev.announceStart })) : divoomBuildFrame(Object.assign({}, base, { mode: cfg.mode, rotPhase: rot ? rot.phase : 0, rotStart: rot ? rot.start : 0 }));
