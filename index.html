@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.123";
+        const APP_VERSION = "v12.124";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6248,7 +6248,7 @@ async function kfsSearchRun() {
             const row = document.createElement('div'); row.className = 'kr';
             const im = document.createElement('img'); im.alt = ''; im.src = (t.album.images && t.album.images.length ? t.album.images[t.album.images.length > 2 ? 2 : 0].url : '');
             const box = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span'); b.textContent = t.name; sp.textContent = (t.artists[0] || {}).name || '';
-            box.appendChild(b); box.appendChild(sp); row.appendChild(im); row.appendChild(box);
+            box.appendChild(b); box.appendChild(sp); row.appendChild(im); row.appendChild(box); try { row.appendChild(buildQueueButton(t.uri)); } catch (e) {} // 📥 ajouter à la file d'attente (sans lancer le titre)
             row.onclick = async () => {
                 try {
                     const pr = await fetch('https://api.spotify.com/v1/me/player/play', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + currentToken, 'Content-Type': 'application/json' }, body: JSON.stringify({ uris: [t.uri] }) });
