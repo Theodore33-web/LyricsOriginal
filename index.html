@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.129";
+        const APP_VERSION = "v12.130";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1169,7 +1169,7 @@
         #kfs-lines .kl:empty::before { content: "\00a0"; }
         #kfs-top { position: absolute; z-index: 2; top: 2cqh; left: 3cqw; right: 3cqw; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
         #kfs-id { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: max(0.8rem, 2.6cqh); opacity: 0.85; }
-        #kfs-art { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; }
+        #kfs-art { width: 48px; height: 48px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,0.5); object-fit: cover; flex: none; }
         #kfs-id > div { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #kfs-id b { font-weight: 700; } #kfs-id span { opacity: 0.7; margin-left: 0.6em; }
         #kfs-ctl { display: flex; align-items: center; gap: 8px; flex: none; }
         #kfs-pp .ic-e svg, #kfs-close .ic-e svg, #kfs-search .ic-e svg { width: 16px; height: 16px; }
@@ -1191,9 +1191,9 @@
         #kfs-sr .kr div { min-width: 0; } #kfs-sr .kr b { display: block; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #kfs-sr .kr span { font-size: .75rem; opacity: .65; }
         #kfs-sr .kn { font-size: .85rem; opacity: .6; padding: 6px; }
         #kfs-pp .ic-e, #kfs-close .ic-e, #kfs-search .ic-e { display: flex; align-items: center; justify-content: center; margin: 0 !important; }
-        .kph { display: none; align-items: center; justify-content: center; color: rgba(255,255,255,0.45); background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.14); flex: none; box-sizing: border-box; }
+        .kph { display: none; align-items: center; justify-content: center; color: rgba(255,255,255,0.8); background: linear-gradient(145deg, rgba(30,215,96,0.28), rgba(255,255,255,0.08)); border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 4px 14px rgba(0,0,0,0.5); flex: none; box-sizing: border-box; }
         .kph svg { width: 58%; height: 58%; }
-        #kfs-art-ph { width: 40px; height: 40px; border-radius: 8px; }
+        #kfs-art-ph { width: 48px; height: 48px; border-radius: 10px; }
         #kfs-iart-ph { height: 62cqh; width: 62cqh; max-width: 40cqw; max-height: 40cqw; border-radius: 3cqh; }
         #kfs-intro { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 5cqw; padding: 0 7cqw; opacity: 0; pointer-events: none; transition: opacity 0.6s ease; }
         #kfs-intro.show { opacity: 1; }
@@ -6247,7 +6247,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document
 // ===== Mode Karaoké : 3 lignes en paysage, la ligne active 1,4× plus grande =====
 
 // ===== Micro en direct : la voix captée par le micro du téléphone est rejouée tout de suite sur la sortie audio (enceinte Bluetooth) =====
-let micCtx = null, micStream = null, micRaf = 0, micWake = null, micAudio = null, micPpT = null;
+let micGateT = null, micCtx = null, micStream = null, micRaf = 0, micWake = null, micAudio = null, micPpT = null;
 function micMetaSync() {
     const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
     const t = document.getElementById('track-title'), a = document.getElementById('track-artist'), art = document.getElementById('track-art');
@@ -6282,10 +6282,23 @@ async function micLiveStart() {
         // Annulation d'écho / réduction de bruit DÉSACTIVÉES : sinon le téléphone passe en « mode appel » et renvoie le son sur son propre haut-parleur au lieu de l'enceinte Bluetooth
         micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
         const AC = window.AudioContext || window.webkitAudioContext; micCtx = new AC({ latencyHint: 'interactive' }); if (micCtx.state === 'suspended') await micCtx.resume();
-        const src = micCtx.createMediaStreamSource(micStream), gain = micCtx.createGain(), an = micCtx.createAnalyser(), dest = micCtx.createMediaStreamDestination(); an.fftSize = 512; gain.gain.value = micVolGet() / 100; micGain = gain; // volume de la voix : 0 à 200 %
-        src.connect(gain); gain.connect(dest); src.connect(an);
+        const src = micCtx.createMediaStreamSource(micStream), gain = micCtx.createGain(), an = micCtx.createAnalyser(), anOut = micCtx.createAnalyser(), dest = micCtx.createMediaStreamDestination(); an.fftSize = 512; anOut.fftSize = 512; gain.gain.value = micVolGet() / 100; micGain = gain; // volume de la voix : 0 à 200 %
+        // Anti-écho / anti-saturation : filtre voix → porte anti-larsen → limiteur → volume → limiteur final
+        const hp = micCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 160; hp.Q.value = 0.7;
+        const lp = micCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = 0.7;
+        const gate = micCtx.createGain(); gate.gain.value = 0;
+        const lim1 = micCtx.createDynamicsCompressor(); lim1.threshold.value = -22; lim1.knee.value = 10; lim1.ratio.value = 12; lim1.attack.value = 0.003; lim1.release.value = 0.12;
+        const lim2 = micCtx.createDynamicsCompressor(); lim2.threshold.value = -6; lim2.knee.value = 0; lim2.ratio.value = 20; lim2.attack.value = 0.001; lim2.release.value = 0.08;
+        src.connect(hp); hp.connect(lp); lp.connect(an); lp.connect(gate); gate.connect(lim1); lim1.connect(gain); gain.connect(lim2); lim2.connect(dest); lim2.connect(anOut);
+        const fIn = new Float32Array(an.fftSize), fOut = new Float32Array(anOut.fftSize), rmsOf = (node, f) => { node.getFloatTimeDomainData(f); let sq = 0; for (let i = 0; i < f.length; i++) sq += f[i] * f[i]; return Math.sqrt(sq / f.length); };
+        let gOpen = false, gHold = 0;
+        micGateT = setInterval(() => { // la porte ne s'ouvre que si ta voix est nettement plus forte que ce qui revient de l'enceinte
+            const rin = rmsOf(an, fIn), rout = rmsOf(anOut, fOut), thr = Math.max(0.028, rout * 0.45), now = performance.now();
+            if (rin > thr) { gOpen = true; gHold = now + 220; } else if (now > gHold) gOpen = false;
+            gate.gain.setTargetAtTime(gOpen ? 1 : 0, micCtx.currentTime, gOpen ? 0.008 : 0.09);
+        }, 25);
         micAudio = new Audio(); micAudio.srcObject = dest.stream; micAudio.setAttribute('playsinline', ''); micAudio.autoplay = true; micAudio.volume = 1; // sortie « média » : suit la route Bluetooth du téléphone
-        await micPickSink(micAudio); try { await micAudio.play(); } catch (e) { gain.connect(micCtx.destination); micAudio = null; }
+        await micPickSink(micAudio); try { await micAudio.play(); } catch (e) { lim2.connect(micCtx.destination); micAudio = null; }
         o.classList.add('on');
         const buf = new Uint8Array(an.fftSize), sm = { v: 0 };
         const loop = () => { an.getByteTimeDomainData(buf); let m = 0; for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i] - 128)); const lvl = Math.min(1, m / 70); sm.v += (lvl - sm.v) * 0.35; if (core) { core.style.setProperty('--lvl', (1 + sm.v * 0.22).toFixed(3)); core.style.setProperty('--glow', sm.v.toFixed(3)); } micRaf = requestAnimationFrame(loop); };
@@ -6298,7 +6311,7 @@ async function micLiveStart() {
 }
 function micLiveStop() {
     cancelAnimationFrame(micRaf); micRaf = 0;
-    micGain = null;
+    micGain = null; clearInterval(micGateT); micGateT = null;
     try { if (micAudio) { micAudio.pause(); micAudio.srcObject = null; } } catch (e) {} micAudio = null;
     try { if (micStream) micStream.getTracks().forEach(t => t.stop()); } catch (e) {} micStream = null;
     try { if (micCtx) micCtx.close(); } catch (e) {} micCtx = null;
