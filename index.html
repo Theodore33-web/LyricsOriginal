@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.127";
+        const APP_VERSION = "v12.128";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1204,9 +1204,15 @@
         #kfs-intro .it b { display: block; font-size: min(9cqh, 4.6cqw); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
         #kfs-intro .it span { display: block; margin-top: 1.6cqh; font-size: min(5.6cqh, 3cqw); opacity: 0.7; font-weight: 600; }
         /* ===== Micro en direct (téléphone → enceinte) ===== */
-        #mic-fs { display: none; position: fixed; inset: 0; z-index: 9960; background: radial-gradient(ellipse at 50% 45%, #1c1f26 0%, #0b0b0d 70%); color: #fff; align-items: center; justify-content: center; box-sizing: border-box; text-align: center; }
+        #mic-fs { display: none; position: fixed; inset: 0; z-index: 9960; background: #0b0b0d; color: #fff; align-items: center; justify-content: center; box-sizing: border-box; text-align: center; }
         #mic-fs.open { display: flex; }
         body.mic-open #mini-player-bar, body.mic-open #pip-panel, body.mic-open #clip-panel, body.mic-open #subs-panel, body.mic-open #clip-reveal-btn, body.mic-open .floating-reveal-btn, body.mic-open #toolbox-fab, body.mic-open #xmas-sleigh { display: none !important; } /* mode micro : on libère l'écran (croix visible) */
+        #mic-bg { position: absolute; inset: 0; z-index: 0; transition: background 1s ease; }
+        #mic-fs > *:not(#mic-bg) { position: relative; z-index: 1; } #mic-fs > #mic-top, #mic-fs > #mic-meta { position: absolute; }
+        #mic-meta { top: 14px; left: 18px; right: 200px; z-index: 3; display: flex; align-items: center; gap: 12px; text-align: left; }
+        #mic-meta img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 14px rgba(0,0,0,.5); flex: none; }
+        #mic-meta b { display: block; font-size: .95rem; } #mic-meta span { font-size: .8rem; opacity: .7; }
+        #mic-time { font-size: .8rem; opacity: .85; white-space: nowrap; }
         #mic-top { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 14px; display: flex; align-items: center; gap: 8px; }
         #mic-top button, #lfs-search { width: 30px !important; height: 30px !important; min-width: 30px !important; border-radius: 50% !important; border: 0 !important; background: rgba(255,255,255,.12) !important; color: #fff !important; font-size: .85rem !important; padding: 0 !important; margin: 0 !important; cursor: pointer; display: flex !important; align-items: center; justify-content: center; line-height: 1 !important; flex: none; }
         #mic-top button .ic-e svg, #lfs-search .ic-e svg { width: 16px; height: 16px; } #mic-top button .ic-e, #lfs-search .ic-e { display: flex; margin: 0 !important; }
@@ -1240,11 +1246,12 @@
         #lfs-list .lfs-line.on { opacity: 1; transform: scale(1.04); filter: none; text-shadow: 0 0 28px rgba(255,255,255,0.35); }
         #lfs-list .lfs-line.near { opacity: 0.6; filter: none; }
         #lfs-top { position: absolute !important; top: 14px; right: 14px; z-index: 4 !important; display: flex; align-items: center; gap: 8px; }
-        @media (orientation: portrait) {
-            #lfs-top { flex-direction: column !important; align-items: flex-end !important; gap: 8px !important; }
-            #lfs-top #lfs-time { order: 9; width: 38px; text-align: right; white-space: normal; font-size: .62rem; line-height: 1.15; word-spacing: 100vw; }
-            #lfs-meta { right: 66px !important; }
-            #lfs-meta b, #lfs-meta span { overflow-wrap: anywhere; }
+        @media (orientation: portrait) { /* boutons à la verticale : croix, recherche, pause ; durée en haut à droite au niveau du titre */
+            #lfs-top, #mic-top { flex-direction: column !important; align-items: flex-end !important; gap: 8px !important; }
+            #lfs-top > span, #mic-top > span { order: 0; white-space: nowrap; font-size: .7rem; line-height: 30px; height: 18px; margin-bottom: 0; }
+            #lfs-close, #mic-close { order: 1; } #lfs-search, #mic-search { order: 2; } #lfs-pp, #mic-pp { order: 3; }
+            #lfs-meta, #mic-meta { right: 88px !important; }
+            #lfs-meta b, #lfs-meta span, #mic-meta b, #mic-meta span { overflow-wrap: anywhere; }
         }
         #lfs-time { font-size: 0.8rem; opacity: 0.85; white-space: nowrap; }
         #lfs-pp { width: 30px !important; height: 30px !important; border-radius: 50% !important; background: rgba(255,255,255,0.12) !important; color: #fff !important; border: 1px solid rgba(255,255,255,0.2) !important; font-size: .85rem !important; padding: 0 !important; margin: 0 !important; flex: none; }
@@ -6233,8 +6240,16 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && document
 
 // ===== Micro en direct : la voix captée par le micro du téléphone est rejouée tout de suite sur la sortie audio (enceinte Bluetooth) =====
 let micCtx = null, micStream = null, micRaf = 0, micWake = null, micAudio = null, micPpT = null;
+function micMetaSync() {
+    const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+    const t = document.getElementById('track-title'), a = document.getElementById('track-artist'), art = document.getElementById('track-art');
+    set('mic-title', t ? t.textContent : ''); set('mic-artist', a ? a.textContent : '');
+    const im = document.getElementById('mic-art'); if (im && art && art.src && im.src !== art.src) im.src = art.src; if (im) im.style.display = art && art.style.display !== 'none' && art.src ? '' : 'none';
+    set('mic-time', ((document.getElementById('time-current') || {}).textContent || '0:00') + ' / ' + ((document.getElementById('time-max') || {}).textContent || '0:00'));
+    try { scenoUpdateColors(); const A = scenoCols.c1, B = scenoCols.c2, bg = document.getElementById('mic-bg'); if (bg) bg.style.background = 'radial-gradient(circle at 20% 15%, rgba(' + A.join(',') + ',0.30), transparent 60%), radial-gradient(circle at 85% 90%, rgba(' + B.join(',') + ',0.28), transparent 60%), #08080a'; } catch (e) {}
+}
 function micPpSync() { const pp = document.getElementById('mic-pp'); if (!pp) return; const pl = (function () { try { return !!isCurrentlyPlaying; } catch (e) { return true; } })(); const ic = pl ? '⏸️' : '▶️'; if (pp.textContent !== ic) pp.textContent = ic; }
-function openMicLive() { try { toggleToolbox(false); } catch (e) {} const o = document.getElementById('mic-fs'); if (o) o.classList.add('open'); document.body.classList.add('mic-open'); micPpSync(); clearInterval(micPpT); micPpT = setInterval(micPpSync, 500); }
+function openMicLive() { try { toggleToolbox(false); } catch (e) {} const o = document.getElementById('mic-fs'); if (o) o.classList.add('open'); document.body.classList.add('mic-open'); micPpSync(); micMetaSync(); clearInterval(micPpT); micPpT = setInterval(() => { micPpSync(); micMetaSync(); }, 500); }
 function closeMicLive() { micLiveStop(); ovSearchClose('mic-fs'); clearInterval(micPpT); micPpT = null; const o = document.getElementById('mic-fs'); if (o) o.classList.remove('open'); document.body.classList.remove('mic-open'); }
 function micLiveToggle() { micStream ? micLiveStop() : micLiveStart(); }
 async function micPickSink(el) { // essaie d'envoyer le son vers la sortie Bluetooth plutôt que vers le haut-parleur du téléphone (si le navigateur le permet)
@@ -17139,7 +17154,9 @@ function initBouleLedState() {
 </div>
 <div id="wrapped-fs" role="dialog" aria-label="Wrapped de la semaine"><div id="wr-bg"></div><div id="wr-bar"></div><button type="button" id="wr-close" onclick="wrClose()" aria-label="Fermer">✕</button><div id="wr-stage"></div><div id="wr-tapL"></div><div id="wr-tapR"></div></div>
 <div id="mic-fs">
-  <div id="mic-top"><button id="mic-search" onclick="ovSearchToggle('mic-fs')" title="Rechercher un titre">🔍</button><button id="mic-pp" onclick="togglePlay()">⏸️</button><button id="mic-close" onclick="closeMicLive()" title="Fermer">✕</button></div>
+  <div id="mic-bg"></div>
+  <div id="mic-meta"><img id="mic-art" alt=""><div><b id="mic-title"></b><span id="mic-artist"></span></div></div>
+  <div id="mic-top"><span id="mic-time">0:00 / 0:00</span><button id="mic-search" onclick="ovSearchToggle('mic-fs')" title="Rechercher un titre">🔍</button><button id="mic-pp" onclick="togglePlay()">⏸️</button><button id="mic-close" onclick="closeMicLive()" title="Fermer">✕</button></div>
   <button id="mic-orb" onclick="micLiveToggle()" aria-label="Activer ou désactiver le micro"><i></i><i></i><i></i><div id="mic-core"><svg viewBox="0 0 120 310" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="mcB" x1="0" x2="1"><stop offset="0" stop-color="#050506"/><stop offset=".28" stop-color="#3b3c42"/><stop offset=".5" stop-color="#17171a"/><stop offset="1" stop-color="#050506"/></linearGradient>
 <linearGradient id="mcM" x1="0" x2="1"><stop offset="0" stop-color="#8d8f94"/><stop offset=".3" stop-color="#f4f5f7"/><stop offset=".6" stop-color="#b9bbc0"/><stop offset="1" stop-color="#6f7176"/></linearGradient>
