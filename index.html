@@ -6,7 +6,7 @@
         // ==== CONSTANTE DE VERSION — tout en haut du fichier pour la modifier rapidement ====
         // (placée juste après <head> : impossible de la mettre avant <!DOCTYPE html> sans
         // faire basculer le navigateur en "quirks mode" et casser tout l'affichage du site)
-        const APP_VERSION = "v12.130";
+        const APP_VERSION = "v12.131";
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -6291,11 +6291,13 @@ async function micLiveStart() {
         const lim2 = micCtx.createDynamicsCompressor(); lim2.threshold.value = -6; lim2.knee.value = 0; lim2.ratio.value = 20; lim2.attack.value = 0.001; lim2.release.value = 0.08;
         src.connect(hp); hp.connect(lp); lp.connect(an); lp.connect(gate); gate.connect(lim1); lim1.connect(gain); gain.connect(lim2); lim2.connect(dest); lim2.connect(anOut);
         const fIn = new Float32Array(an.fftSize), fOut = new Float32Array(anOut.fftSize), rmsOf = (node, f) => { node.getFloatTimeDomainData(f); let sq = 0; for (let i = 0; i < f.length; i++) sq += f[i] * f[i]; return Math.sqrt(sq / f.length); };
-        let gOpen = false, gHold = 0;
+        let gOpen = false, gHold = 0, floor = 0.01;
         micGateT = setInterval(() => { // la porte ne s'ouvre que si ta voix est nettement plus forte que ce qui revient de l'enceinte
-            const rin = rmsOf(an, fIn), rout = rmsOf(anOut, fOut), thr = Math.max(0.028, rout * 0.45), now = performance.now();
-            if (rin > thr) { gOpen = true; gHold = now + 220; } else if (now > gHold) gOpen = false;
-            gate.gain.setTargetAtTime(gOpen ? 1 : 0, micCtx.currentTime, gOpen ? 0.008 : 0.09);
+            const rin = rmsOf(an, fIn), rout = rmsOf(anOut, fOut), now = performance.now();
+            if (!gOpen) floor += (Math.min(rin, 0.2) - floor) * 0.02; // bruit ambiant moyen (sons lointains, voix au loin)
+            const thr = Math.max(0.065, floor * 4.5, rout * 0.5); // seule une voix PROCHE du micro passe : les sons lointains restent sous le seuil
+            if (rin > thr) { gOpen = true; gHold = now + 170; } else if (now > gHold) gOpen = false;
+            gate.gain.setTargetAtTime(gOpen ? 1 : 0, micCtx.currentTime, gOpen ? 0.008 : 0.06);
         }, 25);
         micAudio = new Audio(); micAudio.srcObject = dest.stream; micAudio.setAttribute('playsinline', ''); micAudio.autoplay = true; micAudio.volume = 1; // sortie « média » : suit la route Bluetooth du téléphone
         await micPickSink(micAudio); try { await micAudio.play(); } catch (e) { lim2.connect(micCtx.destination); micAudio = null; }
